@@ -220,9 +220,11 @@ function resetRequestResult() {
  document.querySelector('#request-result').hidden = true;
 }
 requestForm.addEventListener('input', resetRequestResult);
-requestForm.addEventListener('submit', event => {
+requestForm.addEventListener('submit', async event => {
  event.preventDefault();
  const fields = new FormData(requestForm);
+ const sendButton=requestForm.querySelector('button[type=submit]')||requestForm.querySelector('button');
+ if(sendButton.disabled)return;
  const service = requestForm.elements.service.selectedOptions[0].textContent;
  requestText = [
   text('درخواست همکاری با مرتضی فروزان', 'Collaboration request for Morteza Forozan'),
@@ -250,6 +252,16 @@ requestForm.addEventListener('submit', event => {
   : text('درخواست آماده شد. ایمیل دریافت‌کننده هنوز تنظیم نشده؛ می‌تونی نسخهٔ متنی رو دانلود کنی.', 'Your brief is ready. A recipient email has not been configured yet. You can download a text copy.');
  document.querySelector('#request-download').textContent = text('دانلود متن درخواست', 'Download request');
  document.querySelector('#request-result').hidden = false;
+ const status=document.querySelector('#request-status');
+ status.textContent=text('در حال ارسال درخواست…','Sending your request…');sendButton.disabled=true;
+ try{
+  const payload=Object.fromEntries(fields);payload.service=service;payload.quantity=requestForm.elements.quantity.selectedOptions[0].textContent;
+  const endpoint=location.hostname==='armin1557.github.io'?'https://portfolio-forouzan.pages.dev/api/contact':'/api/contact';
+  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});
+  const result=await response.json();if(!response.ok||!result.ok)throw new Error(lang==='fa'?(result.error||'ارسال تأیید نشد.'):'Delivery was not confirmed. Please use email or download your request.');
+  status.textContent=text('درخواستت ارسال شد. برای هماهنگی با تو تماس می‌گیرم.','Your request was sent. I will contact you to discuss it.');
+ }catch(error){status.textContent=text('ارسال خودکار تأیید نشد. می‌تونی از ایمیل یا دانلود متن درخواست استفاده کنی. ','Delivery was not confirmed. You can use email or download a copy. ')+(error.name==='TypeError'||error.name==='TimeoutError'?'':error.message);}
+ finally{sendButton.disabled=false;}
 });
 document.querySelector('#request-download').addEventListener('click', () => {
  const blob = new Blob(['\ufeff' + requestText], { type: 'text/plain;charset=utf-8' });

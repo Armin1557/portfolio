@@ -1,4 +1,5 @@
 (() => {
+ if(location.hostname==='armin1557.github.io'){location.replace('https://portfolio-forouzan.pages.dev/admin.html');return;}
  const login=document.querySelector('#login-panel'),form=document.querySelector('#login-form');
  const message=document.querySelector('#login-status'),workspace=document.querySelector('#admin-workspace');
  let loaded=false;

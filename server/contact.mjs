@@ -1,0 +1,37 @@
+const attempts=new Map();
+const allowedFields={name:120,email:254,phone:80,service:150,channel:300,budget:150,quantity:80,reference:300,timeline:150,brief:1800};
+const labels={name:'نام',email:'ایمیل',phone:'تلفن',service:'نوع همکاری',channel:'حساب / کانال',budget:'بودجه',quantity:'تعداد آیتم',reference:'نمونهٔ مدنظر',timeline:'زمان‌بندی',brief:'شرح پروژه'};
+function ready(env){return /^\d+:[A-Za-z0-9_-]+$/.test(env.TELEGRAM_BOT_TOKEN||'')&&/^-?\d+$/.test(env.TELEGRAM_CHAT_ID||'');}
+function origins(request,env){return new Set([new URL(request.url).origin,'https://armin1557.github.io',...(env.CONTACT_ALLOWED_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean)]);}
+export async function handleContact(request,env){
+ const origin=request.headers.get('Origin');const allowed=origins(request,env).has(origin);
+ const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin',...(allowed?{'Access-Control-Allow-Origin':origin}: {})};
+ const reply=(data,status=200)=>Response.json(data,{status,headers});
+ if(request.method==='OPTIONS')return new Response(null,{status:allowed?204:403,headers:{...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});
+ if(request.method==='GET')return reply({enabled:ready(env)});
+ if(request.method!=='POST')return reply({error:'روش درخواست مجاز نیست.'},405);
+ if(!allowed)return reply({error:'مبدأ درخواست مجاز نیست.'},403);
+ if(!ready(env))return reply({error:'ارسال خودکار هنوز فعال نشده است. از گزینهٔ ایمیل یا دانلود درخواست استفاده کن.'},503);
+ if(!request.headers.get('Content-Type')?.startsWith('application/json'))return reply({error:'درخواست معتبر نیست.'},415);
+ try{
+  let size=0;const parts=[];const reader=request.body?.getReader();if(!reader)return reply({error:'فرم خالی است.'},400);
+  while(true){const {value,done}=await reader.read();if(done)break;size+=value.length;if(size>16384){await reader.cancel();return reply({error:'متن درخواست بیش از حد طولانی است.'},413);}parts.push(value);}
+  const bytes=new Uint8Array(size);let offset=0;for(const part of parts){bytes.set(part,offset);offset+=part.length;}
+  let input;try{input=JSON.parse(new TextDecoder().decode(bytes));}catch{return reply({error:'فرم معتبر نیست.'},400);}
+  if(!input||typeof input!=='object'||Array.isArray(input))return reply({error:'فرم معتبر نیست.'},400);
+  if(input.website)return reply({error:'درخواست معتبر نیست.'},400);
+  const data={};for(const [key,max] of Object.entries(allowedFields)){const value=input[key]??'';if(typeof value!=='string'||value.trim().length>max)return reply({error:'طول یکی از فیلدها بیش از حد مجاز است.'},400);data[key]=value.trim().replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g,'');}
+  if(!data.name||!data.service||!data.brief||!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.email))return reply({error:'نام، ایمیل، نوع همکاری و شرح پروژه را کامل کن.'},400);
+  const now=Date.now(),ip=request.headers.get('CF-Connecting-IP')||'unknown';
+  for(const [key,value]of attempts)if(value.until<now)attempts.delete(key);
+  const record=attempts.get(ip)||{count:0,until:now+3600000};if(record.count>=5)return reply({error:'تعداد درخواست‌ها زیاد است. کمی بعد دوباره تلاش کن.'},429);
+  if(attempts.size>=2000&&!attempts.has(ip))return reply({error:'لطفاً کمی بعد دوباره تلاش کن.'},429);
+  record.count++;attempts.set(ip,record);
+  const reference=crypto.randomUUID();
+  const text=['درخواست همکاری جدید',...Object.keys(allowedFields).map(k=>labels[k]+': '+(data[k]||'—')),'شناسه: '+reference].join('\n');
+  const response=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:env.TELEGRAM_CHAT_ID,text,link_preview_options:{is_disabled:true}}),signal:AbortSignal.timeout(15000),redirect:'error'});
+  const result=await response.json();
+  if(!response.ok||!result.ok){console.error('contact_delivery_failed',{status:response.status});return reply({error:'ارسال تأیید نشد. از ایمیل استفاده کن یا متن درخواست را دانلود کن.'},502);}
+  return reply({ok:true,reference});
+ }catch(error){console.error('contact_delivery_error',{name:error?.name||'Error'});return reply({error:'ارسال تأیید نشد. از ایمیل استفاده کن یا متن درخواست را دانلود کن.'},502);}
+}
