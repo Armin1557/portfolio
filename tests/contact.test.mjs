@@ -27,3 +27,9 @@ test('public assets come from fixed GitHub origin without cookies or authorizati
  globalThis.fetch=async(url,options)=>{assert.equal(String(url),'https://armin1557.github.io/portfolio/assets/video.mp4?q=1');assert.equal(options.headers.get('Cookie'),null);assert.equal(options.headers.get('Authorization'),null);assert.equal(options.headers.get('Range'),'bytes=0-5');return new Response('video',{status:206,headers:{'Content-Range':'bytes 0-5/6'}});};
  try{const response=await githubOrigin(new Request(origin+'/assets/video.mp4?q=1',{headers:{Cookie:'private',Authorization:'private',Range:'bytes=0-5'}}));assert.equal(response.status,206);assert.equal(response.headers.get('X-Portfolio-Origin'),'GitHub-Pages');assert.equal((await githubOrigin(new Request(origin+'/api/missing'))).status,404);}finally{globalThis.fetch=old;}
 });
+
+test('configuration trims copied whitespace and reveals no credential values',async()=>{
+ const response=await handleContact(new Request(origin+'/api/contact'),{TELEGRAM_BOT_TOKEN:'  '+env.TELEGRAM_BOT_TOKEN+'\n',TELEGRAM_CHAT_ID:' '+env.TELEGRAM_CHAT_ID+' '});
+ const value=await response.json();assert.equal(value.enabled,true);assert.equal(value.configuration.botToken,'valid');assert.equal(value.version,'telegram-v2');assert.ok(!JSON.stringify(value).includes(env.TELEGRAM_BOT_TOKEN));
+ const missing=await handleContact(new Request(origin+'/api/contact'),{});assert.equal((await missing.json()).configuration.chatId,'missing');
+});

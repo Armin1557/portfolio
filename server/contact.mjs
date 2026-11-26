@@ -1,14 +1,18 @@
 const attempts=new Map();
 const allowedFields={name:120,email:254,phone:80,service:150,channel:300,budget:150,quantity:80,reference:300,timeline:150,brief:1800};
 const labels={name:'نام',email:'ایمیل',phone:'تلفن',service:'نوع همکاری',channel:'حساب / کانال',budget:'بودجه',quantity:'تعداد آیتم',reference:'نمونهٔ مدنظر',timeline:'زمان‌بندی',brief:'شرح پروژه'};
-function ready(env){return /^\d+:[A-Za-z0-9_-]+$/.test(env.TELEGRAM_BOT_TOKEN||'')&&/^-?\d+$/.test(env.TELEGRAM_CHAT_ID||'');}
+function settings(env){
+ const token=String(env.TELEGRAM_BOT_TOKEN||'').trim(),chat=String(env.TELEGRAM_CHAT_ID||'').trim();
+ return {token,chat,tokenStatus:!token?'missing':/^\d+:[A-Za-z0-9_-]+$/.test(token)?'valid':'invalid',chatStatus:!chat?'missing':/^-?\d+$/.test(chat)?'valid':'invalid'};
+}
+function ready(env){const s=settings(env);return s.tokenStatus==='valid'&&s.chatStatus==='valid';}
 function origins(request,env){return new Set([new URL(request.url).origin,'https://armin1557.github.io',...(env.CONTACT_ALLOWED_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean)]);}
 export async function handleContact(request,env){
  const origin=request.headers.get('Origin');const allowed=origins(request,env).has(origin);
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin',...(allowed?{'Access-Control-Allow-Origin':origin}: {})};
  const reply=(data,status=200)=>Response.json(data,{status,headers});
  if(request.method==='OPTIONS')return new Response(null,{status:allowed?204:403,headers:{...headers,'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}});
- if(request.method==='GET')return reply({enabled:ready(env)});
+ if(request.method==='GET'){const s=settings(env);return reply({enabled:ready(env),configuration:{botToken:s.tokenStatus,chatId:s.chatStatus},version:'telegram-v2'});}
  if(request.method!=='POST')return reply({error:'روش درخواست مجاز نیست.'},405);
  if(!allowed)return reply({error:'مبدأ درخواست مجاز نیست.'},403);
  if(!ready(env))return reply({error:'ارسال خودکار هنوز فعال نشده است. از گزینهٔ ایمیل یا دانلود درخواست استفاده کن.'},503);
@@ -29,7 +33,7 @@ export async function handleContact(request,env){
   record.count++;attempts.set(ip,record);
   const reference=crypto.randomUUID();
   const text=['درخواست همکاری جدید',...Object.keys(allowedFields).map(k=>labels[k]+': '+(data[k]||'—')),'شناسه: '+reference].join('\n');
-  const response=await fetch('https://api.telegram.org/bot'+env.TELEGRAM_BOT_TOKEN+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:env.TELEGRAM_CHAT_ID,text,link_preview_options:{is_disabled:true}}),signal:AbortSignal.timeout(15000),redirect:'error'});
+  const response=await fetch('https://api.telegram.org/bot'+settings(env).token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:settings(env).chat,text,link_preview_options:{is_disabled:true}}),signal:AbortSignal.timeout(15000),redirect:'error'});
   const result=await response.json();
   if(!response.ok||!result.ok){console.error('contact_delivery_failed',{status:response.status});return reply({error:'ارسال تأیید نشد. از ایمیل استفاده کن یا متن درخواست را دانلود کن.'},502);}
   return reply({ok:true,reference});
