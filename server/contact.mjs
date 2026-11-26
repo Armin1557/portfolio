@@ -33,8 +33,9 @@ export async function handleContact(request,env){
   record.count++;attempts.set(ip,record);
   const reference=crypto.randomUUID();
   const text=['درخواست همکاری جدید',...Object.keys(allowedFields).map(k=>labels[k]+': '+(data[k]||'—')),'شناسه: '+reference].join('\n');
-  const response=await fetch('https://api.telegram.org/bot'+settings(env).token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:settings(env).chat,text,link_preview_options:{is_disabled:true}}),signal:AbortSignal.timeout(15000),redirect:'error'});
-  const result=await response.json();
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
+  let response;try{response=await fetch('https://api.telegram.org/bot'+settings(env).token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:settings(env).chat,text,link_preview_options:{is_disabled:true}}),signal:controller.signal,redirect:'error'});}finally{clearTimeout(timer);}
+  const raw=await response.text();let result;try{result=JSON.parse(raw);}catch{return reply({error:'پاسخ غیرمنتظره از سرویس تلگرام؛ کد HTTP '+response.status,code:'telegram_response_'+response.status},502);}
   if(!response.ok||!result.ok){
    const code=result.error_code||response.status;
    console.error('contact_delivery_failed',{status:response.status,telegramCode:code});
@@ -42,5 +43,5 @@ export async function handleContact(request,env){
    return reply({error:reason,code:'telegram_'+code},502);
   }
   return reply({ok:true,reference});
- }catch(error){console.error('contact_delivery_error',{name:error?.name||'Error'});return reply({error:'ارتباط سرور با تلگرام کامل نشد. از ایمیل یا دانلود درخواست استفاده کن.',code:'telegram_transport_'+(error?.name||'Error')},502);}
+ }catch(error){console.error('contact_delivery_error',{name:error?.name||'Error'});return reply({error:'ارتباط سرور با تلگرام کامل نشد؛ کد پیگیری: '+(error?.name||'Error'),code:'telegram_transport_'+(error?.name||'Error')},502);}
 }
