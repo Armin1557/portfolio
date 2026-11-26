@@ -227,18 +227,6 @@
       "height": 850,
       "cover": "assets/projects/work-19-cover.webp",
       "media": "assets/projects/work-19-full.webp"
-    },
-    {
-      "id": "bd1a1191-319c-4130-8562-e18722e4e031",
-      "titleFa": "45",
-      "titleEn": "1555",
-      "descriptionFa": "",
-      "descriptionEn": "",
-      "type": "image",
-      "width": 1254,
-      "height": 1254,
-      "cover": "assets/projects/bd1a1191-319c-4130-8562-e18722e4e031-cover.png",
-      "media": "https://armin1557.github.io/portfolio/"
     }
   ],
   "contact": {}
