@@ -1,0 +1,86 @@
+name: Publish portfolio
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Extract previously uploaded site archive
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          root=Path.cwd()
+          archive=root/'morteza-portfolio-final.zip'
+          if archive.exists():
+              with ZipFile(archive) as z:
+                  for info in z.infolist():
+                      p=Path(info.filename)
+                      if p.is_absolute() or '..' in p.parts: raise ValueError('Invalid archive path')
+                      if not p.parts or p.parts[0]=='.github' or p.name in ('PREVIEW.html','START-HERE.fa.txt'): continue
+                      dest=root/p
+                      if not info.is_dir() and not dest.exists():
+                          dest.parent.mkdir(parents=True,exist_ok=True)
+                          dest.write_bytes(z.read(info))
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html style.css app.js content.json admin.html editor.js assets .nojekyll README.fa.md THIRD-PARTY.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Extract portfolio source and local assets for hosting'
+            git push origin HEAD:main
+          fi
+      - id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+  deploy:
+    needs: prepare
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - run: python3 scripts/build.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  cloudflare:
+    needs: prepare
+    if: vars.CLOUDFLARE_ACCOUNT_ID != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 scripts/build.py
+      - name: Deploy existing Cloudflare Pages project
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4 pages deploy dist --project-name portfolio-forouzan --branch main
