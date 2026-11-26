@@ -34,7 +34,7 @@ export async function handleContact(request,env){
   const reference=crypto.randomUUID();
   const text=['درخواست همکاری جدید',...Object.keys(allowedFields).map(k=>labels[k]+': '+(data[k]||'—')),'شناسه: '+reference].join('\n');
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),15000);
-  let response;try{response=await fetch('https://api.telegram.org/bot'+settings(env).token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:settings(env).chat,text,link_preview_options:{is_disabled:true}}),signal:controller.signal,redirect:'error'});}finally{clearTimeout(timer);}
+  let response;try{response=await fetch('https://api.telegram.org/bot'+settings(env).token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:settings(env).chat,text,link_preview_options:{is_disabled:true}}),signal:controller.signal,redirect:'manual'});}finally{clearTimeout(timer);}
   const raw=await response.text();let result;try{result=JSON.parse(raw);}catch{return reply({error:'پاسخ غیرمنتظره از سرویس تلگرام؛ کد HTTP '+response.status,code:'telegram_response_'+response.status},502);}
   if(!response.ok||!result.ok){
    const code=result.error_code||response.status;

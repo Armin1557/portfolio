@@ -15,7 +15,7 @@ test('missing configuration and invalid input never sends a message',async()=>{
 });
 test('Telegram delivery confirmation is required and uses a fixed recipient',async()=>{
  const old=globalThis.fetch;let calls=0;
- globalThis.fetch=async(url,options)=>{calls++;assert.equal(url,'https://api.telegram.org/bot123:test_only_token/sendMessage');const payload=JSON.parse(options.body);assert.equal(payload.chat_id,'123456');assert.match(payload.text,/<b>Literal plain text<\/b>/);assert.equal(payload.parse_mode,undefined);return Response.json({ok:calls===1},{status:calls===1?200:400});};
+ globalThis.fetch=async(url,options)=>{calls++;assert.equal(options.redirect,'manual');assert.equal(url,'https://api.telegram.org/bot123:test_only_token/sendMessage');const payload=JSON.parse(options.body);assert.equal(payload.chat_id,'123456');assert.match(payload.text,/<b>Literal plain text<\/b>/);assert.equal(payload.parse_mode,undefined);return Response.json({ok:calls===1},{status:calls===1?200:400});};
  try{const sent=await handleContact(req({...form,chat_id:'attacker'}),env);assert.equal(sent.status,200);assert.equal((await sent.json()).ok,true);assert.equal((await handleContact(req(form),env)).status,502);}finally{globalThis.fetch=old;}
 });
 test('GitHub Pages origin is allowed, other websites have no CORS permission',async()=>{

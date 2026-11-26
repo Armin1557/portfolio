@@ -20,7 +20,7 @@ test('publishes uploaded video and content atomically; rejects stale and forged 
  const actualFetch=globalThis.fetch;let head=oldHead,uploadedBytes,committedTree;const changes=[];
  globalThis.fetch=async(url,options={})=>{
   const path=new URL(url).pathname.split('/portfolio/')[1];changes.push([options.method||'GET',path]);
-  assert.equal(options.headers.Authorization,'Bearer '+env.GITHUB_TOKEN);
+  assert.equal(options.headers.Authorization,'Bearer '+env.GITHUB_TOKEN);assert.equal(options.redirect,'manual');
   let data;if(options.body instanceof ReadableStream){data=await new Response(options.body).json();}else if(options.body)data=JSON.parse(options.body);
   if(path==='git/blobs'){uploadedBytes=Buffer.from(data.content,'base64');return Response.json({sha:blobSha});}
   if(path==='git/ref/heads/main')return Response.json({object:{sha:head}});
