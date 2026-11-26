@@ -1,0 +1,332 @@
+const services = {
+ motion:['حرکت برای ایده‌ها','Ideas in motion','موشن‌گرافیک برای معرفی محصول، توضیح یک مفهوم و روایت داستان برند.','Motion graphics for product launches, explainers and brand stories.','◈'],
+ editing:['روایت، فریم به فریم','Frame by frame','تدوین ویدئو با تمرکز روی روایت، ریتم، صدا و تجربهٔ مخاطب.','Video editing shaped by story, pacing, sound and the viewing experience.','▷'],
+ graphic:['تصویری که به یاد می‌مونه','Design that stays with you','طراحی محتوای بصری، کاور، پوستر و اقلام گرافیکی هماهنگ با برند.','Visual content, covers, posters and graphic assets that fit your brand.','▧'],
+ content:['محتوا برای آدم‌ها','Content for people','تبدیل ایده‌ها به محتوای قابل انتشار برای شبکه‌های اجتماعی و کانال‌های برند.','Turning ideas into content for social platforms and brand channels.','✦'],
+ script:['داستان از اینجا شروع می‌شه','It starts with a story','ایده‌پردازی، نوشتن هوک و سناریوی ویدئو متناسب با موضوع و مخاطب.','Concepts, hooks and video scripts built around your subject and audience.','✎'],
+ strategy:['هر محتوا، با یک هدف','Content with direction','شناخت مخاطب، انتخاب موضوع و برنامه‌ریزی مسیر انتشار محتوا.','Audience insight, topic selection and a clear content publishing plan.','◎']
+};
+let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fa';
+let siteData = {projects:[],contact:{phone:'',email:'',telegram:'',instagram:''}};
+const text = (fa,en) => lang === 'fa' ? fa : en;
+const localized = (item, key) => item[key + (lang === 'fa' ? 'Fa' : 'En')] || item[key + 'Fa'] || item[key + 'En'] || '';
+function safeUrl(value,allowImage=false){if(allowImage&&/^data:image\/(png|jpeg|webp);base64,/i.test(value))return value;try{const url=new URL(value,location.href);return ['http:','https:','blob:'].includes(url.protocol)?url.href:'';}catch{return '';}}
+function renderProjects() {
+ const images = siteData.projects.filter(item => item.type !== 'video');
+ const videos = siteData.projects.filter(item => item.type === 'video');
+ renderGallery(document.querySelector('#projects'), images, false);
+ renderGallery(document.querySelector('#video-projects'), videos, true);
+}
+const galleryEntries = new WeakMap();
+const galleryModes = new WeakMap();
+function galleryMode(width) {
+ return width < 440 ? 'phone' : width < 680 ? 'small' : width < 980 ? 'tablet' : 'desktop';
+}
+function arrangeImages(container) {
+ const entries = galleryEntries.get(container);
+ if (!entries?.length) return;
+ const mode = galleryMode(container.clientWidth);
+ galleryModes.set(container, mode);
+ const limits = container.id === 'video-projects'
+  ? {phone:[1,1,1,1],small:[2,2,1,1],tablet:[3,2,2,1],desktop:[3,3,2,1]}[mode]
+  : {phone:[2,1,1,1],small:[2,2,1,1],tablet:[3,3,2,1],desktop:[4,4,3,1]}[mode];
+ const groups = [[],[],[],[]];
+ for (const entry of entries) {
+  const ratio = entry.ratio;
+  const group = ratio < .85 ? 0 : ratio < 1.26 ? 1 : ratio < 2.3 ? 2 : 3;
+  groups[group].push(entry);
+ }
+ const fragment = document.createDocumentFragment();
+ groups.forEach((group, index) => {
+  const rowCount = Math.ceil(group.length / limits[index]);
+  if (!rowCount) return;
+  const perRow = Math.floor(group.length / rowCount);
+  const extra = group.length % rowCount;
+  let offset = 0;
+  for (let i = 0; i < rowCount; i++) {
+   const row = document.createElement('div');
+   row.className = 'portfolio-row';
+   const count = perRow + (i < extra ? 1 : 0);
+   row.style.setProperty('--row-ratio', group.slice(offset, offset + count).reduce((sum,entry) => sum + entry.ratio, 0));
+   row.style.setProperty('--row-gaps', count - 1);
+   group.slice(offset, offset + count).forEach(entry => {
+    entry.card.style.setProperty('--image-ratio', entry.ratio);
+    entry.card.style.setProperty('--image-flex', 100 * entry.ratio / group.slice(offset, offset + count).reduce((sum,member) => sum + member.ratio, 0));
+    row.append(entry.card);
+   });
+   offset += count;
+   fragment.append(row);
+  }
+ });
+ container.replaceChildren(fragment);
+}
+const galleryResize = 'ResizeObserver' in window ? new ResizeObserver(entries => {
+ for (const entry of entries) {
+  if (galleryModes.get(entry.target) !== galleryMode(entry.contentRect.width)) arrangeImages(entry.target);
+ }
+}) : null;
+if (!galleryResize) window.addEventListener('resize', () => {
+ arrangeImages(document.querySelector('#projects'));
+ arrangeImages(document.querySelector('#video-projects'));
+});
+function renderGallery(container, items, isVideo) {
+ container.replaceChildren();
+ galleryEntries.delete(container);
+ if (!items.length) {
+  const empty = document.createElement('div');
+  empty.className = 'gallery-empty';
+  const symbol = document.createElement('span');
+  symbol.className = 'empty-play';
+  symbol.setAttribute('aria-hidden', 'true');
+  symbol.textContent = isVideo ? '▷' : '◇';
+  const heading = document.createElement('h3');
+  heading.textContent = isVideo
+   ? text('ویدئوها به‌زودی اینجا قرار می‌گیرن.', 'Video projects are coming soon.')
+   : text('طراحی‌های تازه در راه‌اند.', 'New designs are on the way.');
+  empty.append(symbol, heading);
+  container.append(empty);
+  return;
+ }
+ const entries = [];
+ items.forEach(item => {
+  const card = document.createElement('button');
+  card.className = 'project-card ' + (isVideo ? 'video-card' : 'image-card');
+  card.type = 'button';
+  card.setAttribute('aria-label', text('باز کردن ', 'Open ') + localized(item, 'title'));
+  const cover = document.createElement('img');
+  cover.src = safeUrl(item.cover, true);
+  cover.alt = '';
+  cover.loading = 'lazy';
+  cover.decoding = 'async';
+  const ratio = Number(item.width) > 0 && Number(item.height) > 0 ? item.width / item.height : 1;
+  const entry = {card, ratio};
+  entries.push(entry);
+  if (!(Number(item.width) > 0 && Number(item.height) > 0)) {
+   cover.addEventListener('load', () => {
+    entry.ratio = cover.naturalWidth / cover.naturalHeight || 1;
+    requestAnimationFrame(() => arrangeImages(container));
+   }, {once:true});
+  }
+  if (Number(item.width) > 0 && Number(item.height) > 0) {
+   cover.width = item.width;
+   cover.height = item.height;
+  }
+  const cue = document.createElement('span');
+  cue.className = 'project-cue';
+  cue.setAttribute('aria-hidden', 'true');
+  cue.textContent = isVideo ? '▷' : '+';
+  card.append(cover, cue);
+  card.addEventListener('click', () => openProject(item));
+  container.append(card);
+ });
+ galleryEntries.set(container, entries);
+ arrangeImages(container);
+ galleryResize?.observe(container);
+}
+function openProject(item) {
+ const detail = document.querySelector('#project-detail');
+ detail.replaceChildren();
+ const mediaUrl = safeUrl(item.media, true);
+ const media = document.createElement(item.type === 'video' && mediaUrl ? 'video' : 'img');
+ media.src = mediaUrl || safeUrl(item.cover, true);
+ if (media.tagName === 'VIDEO') {
+  media.controls = true;
+  media.playsInline = true;
+  media.preload = 'metadata';
+ } else {
+  media.alt = localized(item, 'title');
+ }
+ detail.append(media);
+ const dialog = document.querySelector('#project-dialog');
+ dialog.setAttribute('aria-label', localized(item, 'title'));
+ dialog.showModal();
+}
+function render(){
+ document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
+ document.querySelectorAll('[data-fa]').forEach(el=>{el.innerHTML=el.dataset[lang];});
+ document.querySelector('#language').textContent=lang==='fa'?'EN':'فا';
+ document.querySelector('.skip').textContent=text('رفتن به محتوا','Skip to content');
+ document.querySelector('#theme').setAttribute('aria-label',text('تغییر تم','Switch theme'));
+ document.title=text('مرتضی فروزان | طراحی، حرکت و محتوا','Morteza Forozan | Design, Motion & Content');
+ const list=document.querySelector('#service-list');list.replaceChildren();for(const item of Object.values(services)){const article=document.createElement('article');article.className='service';article.innerHTML=`<div class="service-icon" aria-hidden="true">${item[4]}</div><h3>${item[lang==='fa'?0:1]}</h3><p>${item[lang==='fa'?2:3]}</p>`;list.append(article);}
+ renderContacts();
+ renderProjects();
+}
+document.querySelector('#language').addEventListener('click', () => transitionPage(() => {
+ lang = lang === 'fa' ? 'en' : 'fa';
+ const url = new URL(location.href);
+ url.searchParams.set('lang', lang);
+ history.replaceState(null, '', url);
+ render();
+ resetRequestResult();
+}));
+try { document.body.classList.toggle('dark', localStorage.getItem('mf-theme') === 'dark'); } catch {}
+document.querySelector('#theme').addEventListener('click', () => transitionPage(() => {
+ document.body.classList.toggle('dark');
+ try { localStorage.setItem('mf-theme', document.body.classList.contains('dark') ? 'dark' : 'light'); } catch {}
+}));
+const dialog=document.querySelector('#project-dialog');function stopVideo(){dialog.querySelectorAll('video').forEach(video=>video.pause());}document.querySelector('#close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',stopVideo);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
+document.querySelector('#year').textContent=new Date().getFullYear();
+render();
+if(window.__portfolioPreview){siteData=window.__portfolioPreview;render();}
+else fetch('content.json').then(r=>{if(!r.ok)throw new Error('content');return r.json();}).then(data=>{siteData=data;render();}).catch(()=>{});
+if('IntersectionObserver' in window){document.body.classList.add('motion-ready');const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}});},{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));}
+
+function prefersReducedMotion() {
+ return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+function animateElement(element) {
+ if (prefersReducedMotion() || !element.animate) return;
+ element.animate([
+  { opacity: 0, transform: 'translateY(14px)', filter: 'blur(3px)' },
+  { opacity: 1, transform: 'translateY(0)', filter: 'blur(0)' }
+ ], { duration: 440, easing: 'cubic-bezier(.2,.8,.2,1)' });
+}
+let transitionBusy = false;
+async function transitionPage(update) {
+ if (transitionBusy) return;
+ if (prefersReducedMotion()) { update(); return; }
+ transitionBusy = true;
+ try {
+  if (document.startViewTransition) {
+   const transition = document.startViewTransition(update);
+   await transition.finished;
+  } else {
+   update();
+   animateElement(document.querySelector('main'));
+  }
+ } finally { transitionBusy = false; }
+}
+document.querySelectorAll('a[href^="#"]').forEach(link => {
+ link.addEventListener('click', event => {
+  const target = document.querySelector(link.getAttribute('href'));
+  if (!target) return;
+  event.preventDefault();
+  target.scrollIntoView({ behavior: prefersReducedMotion() ? 'instant' : 'smooth', block: 'start' });
+  history.replaceState(null, '', link.getAttribute('href'));
+  if (target.classList.contains('reveal')) target.classList.add('visible');
+  animateElement(target);
+  document.querySelectorAll('.header nav a').forEach(item => {
+   const active = item.getAttribute('href') === link.getAttribute('href');
+   item.classList.toggle('active', active);
+   if (active) item.setAttribute('aria-current', 'location');
+   else item.removeAttribute('aria-current');
+  });
+ });
+});
+const requestForm = document.querySelector('#collaboration-form');
+let requestText = '';
+function resetRequestResult() {
+ document.querySelector('#request-result').hidden = true;
+}
+requestForm.addEventListener('input', resetRequestResult);
+requestForm.addEventListener('submit', event => {
+ event.preventDefault();
+ const fields = new FormData(requestForm);
+ const service = requestForm.elements.service.selectedOptions[0].textContent;
+ requestText = [
+  text('درخواست همکاری با مرتضی فروزان', 'Collaboration request for Morteza Forozan'),
+  text('نام', 'Name') + ' — ' + fields.get('name').trim(),
+  text('ایمیل', 'Email') + ' — ' + fields.get('email').trim(),
+  text('شمارهٔ تماس', 'Phone') + ' — ' + fields.get('phone').trim(),
+  text('نوع پروژه', 'Project type') + ' — ' + service,
+  text('کانال یا حساب کاربری', 'Channel or profile') + ' — ' + fields.get('channel').trim(),
+  text('بودجهٔ پیشنهادی', 'Proposed budget') + ' — ' + fields.get('budget').trim(),
+  text('تعداد آیتم در ماه', 'Items per month') + ' — ' + requestForm.elements.quantity.selectedOptions[0].textContent,
+  text('لینک نمونهٔ مدنظر', 'Reference link') + ' — ' + fields.get('reference').trim(),
+  text('زمان‌بندی', 'Timeline') + ' — ' + fields.get('timeline').trim(),
+  '', fields.get('brief').trim()
+ ].join('\n');
+ const email = siteData.contact?.email || '';
+ const emailLink = document.querySelector('#request-email');
+ const hasEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+ emailLink.hidden = !hasEmail;
+ if (hasEmail) {
+  emailLink.href = 'mailto:' + email + '?subject=' + encodeURIComponent(text('درخواست همکاری — ', 'Collaboration request — ') + fields.get('name')) + '&body=' + encodeURIComponent(requestText);
+  emailLink.textContent = text('ارسال با برنامهٔ ایمیل', 'Send using email app');
+ }
+ document.querySelector('#request-status').textContent = hasEmail
+  ? text('درخواست آماده شد. برای ارسال، برنامهٔ ایمیلت رو باز کن و ارسال رو تأیید کن.', 'Your brief is ready. Open your email app and confirm sending.')
+  : text('درخواست آماده شد. ایمیل دریافت‌کننده هنوز تنظیم نشده؛ می‌تونی نسخهٔ متنی رو دانلود کنی.', 'Your brief is ready. A recipient email has not been configured yet. You can download a text copy.');
+ document.querySelector('#request-download').textContent = text('دانلود متن درخواست', 'Download request');
+ document.querySelector('#request-result').hidden = false;
+});
+document.querySelector('#request-download').addEventListener('click', () => {
+ const blob = new Blob(['\ufeff' + requestText], { type: 'text/plain;charset=utf-8' });
+ const url = URL.createObjectURL(blob);
+ const anchor = document.createElement('a');
+ anchor.href = url;
+ anchor.download = 'collaboration-request.txt';
+ anchor.click();
+ setTimeout(() => URL.revokeObjectURL(url), 10000);
+});
+
+document.querySelectorAll('.ai-tool').forEach(button => {
+ button.addEventListener('click', () => {
+  const pressed = button.getAttribute('aria-pressed') !== 'true';
+  document.querySelectorAll('.ai-tool').forEach(tool => tool.setAttribute('aria-pressed', 'false'));
+  button.setAttribute('aria-pressed', String(pressed));
+ });
+});
+
+function renderContacts() {
+ const container = document.querySelector('#contact-links');
+ container.replaceChildren();
+ const contact = siteData.contact || {};
+ const platforms = [
+  { key: 'telegram', name: 'Telegram', detail: '@forouzan100', fa: 'گفت‌وگو در تلگرام', en: 'Message me on Telegram' },
+  { key: 'whatsapp', name: 'WhatsApp', detail: contact.whatsappHandle || '@forouzan100', fa: 'گفت‌وگو در واتساپ', en: 'Message me on WhatsApp' },
+  { key: 'linkedin', name: 'LinkedIn', detail: 'Morteza Forozan', fa: 'مسیر حرفه‌ای من', en: 'My professional profile' },
+  { key: 'instagram', name: 'Instagram', detail: '@shadow.cre', fa: 'اینستاگرام شدو استدیو', en: 'Shadow Studio on Instagram' }
+ ];
+ platforms.forEach(platform => {
+  const url = safeUrl(contact[platform.key] || '');
+  if (!contact[platform.key] || !/^https?:/.test(url)) return;
+  const card = document.createElement('a');
+  card.className = 'social-card social-' + platform.key;
+  card.href = url;
+  card.target = '_blank';
+  card.rel = 'noopener noreferrer';
+  const icon = document.createElement('img');
+  const iconPath = 'assets/social/' + platform.key + '.svg';
+  icon.src = window.__assetMap?.[iconPath] || iconPath;
+  icon.alt = '';
+  icon.width = 25;
+  icon.height = 25;
+  const badge = document.createElement('span');
+  badge.className = 'social-icon';
+  badge.append(icon);
+  const heading = document.createElement('strong');
+  heading.textContent = platform.name;
+  const handle = document.createElement('span');
+  handle.className = 'social-handle';
+  handle.dir = 'ltr';
+  // Derive handles when the owner replaces a social link in the editor.
+  try {
+   const path = new URL(url).pathname.split('/').filter(Boolean);
+   handle.textContent = ['telegram', 'instagram', 'whatsapp'].includes(platform.key) && path[0]
+    ? '@' + decodeURIComponent(path[0]) : platform.detail;
+  } catch { handle.textContent = platform.detail; }
+  const caption = document.createElement('span');
+  caption.className = 'social-caption';
+  caption.textContent = text(platform.fa, platform.en);
+  card.append(badge, heading, handle, caption);
+  container.append(card);
+ });
+ if (contact.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) {
+  const email = document.createElement('a');
+  email.href = 'mailto:' + contact.email;
+  email.className = 'email-contact';
+  email.textContent = contact.email;
+  container.append(email);
+ }
+ const phone = (contact.phone || '').replace(/[^\d+]/g, '');
+ if (phone) {
+  const phoneLink = document.createElement('a');
+  phoneLink.href = 'tel:' + phone;
+  phoneLink.className = 'email-contact';
+  phoneLink.dir = 'ltr';
+  phoneLink.textContent = phone;
+  container.append(phoneLink);
+ }
+}
