@@ -7,10 +7,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-01-cover.webp",
-      "media": "assets/projects/work-01-full.webp",
       "width": 619,
-      "height": 1100
+      "height": 1100,
+      "cover": "assets/projects/work-01-cover.webp",
+      "media": "assets/projects/work-01-full.webp"
     },
     {
       "id": "work-02",
@@ -19,10 +19,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-02-cover.webp",
-      "media": "assets/projects/work-02-full.webp",
       "width": 778,
-      "height": 1100
+      "height": 1100,
+      "cover": "assets/projects/work-02-cover.webp",
+      "media": "assets/projects/work-02-full.webp"
     },
     {
       "id": "work-03",
@@ -31,10 +31,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-03-cover.webp",
-      "media": "assets/projects/work-03-full.webp",
       "width": 619,
-      "height": 1100
+      "height": 1100,
+      "cover": "assets/projects/work-03-cover.webp",
+      "media": "assets/projects/work-03-full.webp"
     },
     {
       "id": "work-04",
@@ -43,10 +43,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-04-cover.webp",
-      "media": "assets/projects/work-04-full.webp",
       "width": 619,
-      "height": 1100
+      "height": 1100,
+      "cover": "assets/projects/work-04-cover.webp",
+      "media": "assets/projects/work-04-full.webp"
     },
     {
       "id": "work-05",
@@ -55,10 +55,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-05-cover.webp",
-      "media": "assets/projects/work-05-full.webp",
       "width": 850,
-      "height": 219
+      "height": 219,
+      "cover": "assets/projects/work-05-cover.webp",
+      "media": "assets/projects/work-05-full.webp"
     },
     {
       "id": "work-06",
@@ -67,10 +67,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-06-cover.webp",
-      "media": "assets/projects/work-06-full.webp",
       "width": 850,
-      "height": 850
+      "height": 850,
+      "cover": "assets/projects/work-06-cover.webp",
+      "media": "assets/projects/work-06-full.webp"
     },
     {
       "id": "work-07",
@@ -79,10 +79,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-07-cover.webp",
-      "media": "assets/projects/work-07-full.webp",
       "width": 850,
-      "height": 850
+      "height": 850,
+      "cover": "assets/projects/work-07-cover.webp",
+      "media": "assets/projects/work-07-full.webp"
     },
     {
       "id": "work-08",
@@ -91,10 +91,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-08-cover.webp",
-      "media": "assets/projects/work-08-full.webp",
       "width": 850,
-      "height": 850
+      "height": 850,
+      "cover": "assets/projects/work-08-cover.webp",
+      "media": "assets/projects/work-08-full.webp"
     },
     {
       "id": "work-09",
@@ -103,10 +103,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-09-cover.webp",
-      "media": "assets/projects/work-09-full.webp",
       "width": 850,
-      "height": 478
+      "height": 478,
+      "cover": "assets/projects/work-09-cover.webp",
+      "media": "assets/projects/work-09-full.webp"
     },
     {
       "id": "work-10",
@@ -115,10 +115,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-10-cover.webp",
-      "media": "assets/projects/work-10-full.webp",
       "width": 850,
-      "height": 331
+      "height": 331,
+      "cover": "assets/projects/work-10-cover.webp",
+      "media": "assets/projects/work-10-full.webp"
     },
     {
       "id": "work-11",
@@ -127,10 +127,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-11-cover.webp",
-      "media": "assets/projects/work-11-full.webp",
       "width": 850,
-      "height": 478
+      "height": 478,
+      "cover": "assets/projects/work-11-cover.webp",
+      "media": "assets/projects/work-11-full.webp"
     },
     {
       "id": "work-12",
@@ -139,10 +139,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-12-cover.webp",
-      "media": "assets/projects/work-12-full.webp",
       "width": 850,
-      "height": 478
+      "height": 478,
+      "cover": "assets/projects/work-12-cover.webp",
+      "media": "assets/projects/work-12-full.webp"
     },
     {
       "id": "work-13",
@@ -151,10 +151,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-13-cover.webp",
-      "media": "assets/projects/work-13-full.webp",
       "width": 850,
-      "height": 478
+      "height": 478,
+      "cover": "assets/projects/work-13-cover.webp",
+      "media": "assets/projects/work-13-full.webp"
     },
     {
       "id": "work-14",
@@ -163,10 +163,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-14-cover.webp",
-      "media": "assets/projects/work-14-full.webp",
       "width": 850,
-      "height": 478
+      "height": 478,
+      "cover": "assets/projects/work-14-cover.webp",
+      "media": "assets/projects/work-14-full.webp"
     },
     {
       "id": "work-15",
@@ -175,10 +175,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-15-cover.webp",
-      "media": "assets/projects/work-15-full.webp",
       "width": 850,
-      "height": 850
+      "height": 850,
+      "cover": "assets/projects/work-15-cover.webp",
+      "media": "assets/projects/work-15-full.webp"
     },
     {
       "id": "work-16",
@@ -187,10 +187,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-16-cover.webp",
-      "media": "assets/projects/work-16-full.webp",
       "width": 850,
-      "height": 850
+      "height": 850,
+      "cover": "assets/projects/work-16-cover.webp",
+      "media": "assets/projects/work-16-full.webp"
     },
     {
       "id": "work-17",
@@ -199,10 +199,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-17-cover.webp",
-      "media": "assets/projects/work-17-full.webp",
       "width": 850,
-      "height": 850
+      "height": 850,
+      "cover": "assets/projects/work-17-cover.webp",
+      "media": "assets/projects/work-17-full.webp"
     },
     {
       "id": "work-18",
@@ -211,10 +211,10 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-18-cover.webp",
-      "media": "assets/projects/work-18-full.webp",
       "width": 850,
-      "height": 850
+      "height": 850,
+      "cover": "assets/projects/work-18-cover.webp",
+      "media": "assets/projects/work-18-full.webp"
     },
     {
       "id": "work-19",
@@ -223,19 +223,23 @@
       "descriptionFa": "",
       "descriptionEn": "",
       "type": "image",
-      "cover": "assets/projects/work-19-cover.webp",
-      "media": "assets/projects/work-19-full.webp",
       "width": 850,
-      "height": 850
+      "height": 850,
+      "cover": "assets/projects/work-19-cover.webp",
+      "media": "assets/projects/work-19-full.webp"
+    },
+    {
+      "id": "bd1a1191-319c-4130-8562-e18722e4e031",
+      "titleFa": "45",
+      "titleEn": "1555",
+      "descriptionFa": "",
+      "descriptionEn": "",
+      "type": "image",
+      "width": 1254,
+      "height": 1254,
+      "cover": "assets/projects/bd1a1191-319c-4130-8562-e18722e4e031-cover.png",
+      "media": "https://armin1557.github.io/portfolio/"
     }
   ],
-  "contact": {
-    "phone": "",
-    "email": "",
-    "telegram": "https://t.me/forouzan100",
-    "instagram": "https://www.instagram.com/shadow.cre/",
-    "linkedin": "https://www.linkedin.com/in/morteza-forozan-723902269/",
-    "whatsapp": "https://wa.me/forouzan100",
-    "whatsappHandle": "@forouzan100"
-  }
+  "contact": {}
 }
