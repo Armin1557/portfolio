@@ -227,18 +227,6 @@
       "height": 850,
       "cover": "assets/projects/work-19-cover.webp",
       "media": "assets/projects/work-19-full.webp"
-    },
-    {
-      "id": "44562b66-19e1-4cc1-afd4-c0aaa557d6a6",
-      "titleFa": "45",
-      "titleEn": "1555",
-      "descriptionFa": "",
-      "descriptionEn": "",
-      "type": "image",
-      "width": 1254,
-      "height": 1254,
-      "cover": "assets/projects/44562b66-19e1-4cc1-afd4-c0aaa557d6a6-cover.jpg",
-      "media": "assets/projects/44562b66-19e1-4cc1-afd4-c0aaa557d6a6-media.jpg"
     }
   ],
   "contact": {}
