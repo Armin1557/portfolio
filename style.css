@@ -69,3 +69,13 @@ body.dark .image-gallery .project-card{background:var(--surface)}
 
 /* Stable mobile viewport and form focus. */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{max-width:100%;overflow-x:clip}button,a,input,select,textarea{touch-action:manipulation}input,select,textarea{font-size:16px!important;max-width:100%;min-width:0}img,video{max-width:100%}.request-grid>*{min-width:0}.request-section textarea{resize:vertical}.request-section{overflow-anchor:none}@media(max-width:680px){.hero h1{font-size:clamp(30px,9.8vw,43px)}.header{max-width:calc(100% - 24px)}dialog{max-width:calc(100vw - 24px);padding:18px}.actions>*{max-width:100%}}
+
+/* Keep hidden bot detection inside the RTL viewport, never off canvas. */
+.form-trap{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap;pointer-events:none}
+html{width:100%;max-width:100%;overflow-x:hidden;overscroll-behavior-x:none;touch-action:pan-y}
+body{width:100%;min-width:0;max-width:100%;overflow-x:clip;overscroll-behavior-x:none;touch-action:pan-y}
+main,.wrap,.hero-copy,.portrait-stage,.request-grid,.editor-grid,.skill-grid,.ai-toolkit,.about,.studio,.career-card{min-width:0}
+.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.specialties .wrap{flex-wrap:wrap;white-space:normal;overflow:clip;justify-content:center}
+.filters{flex-wrap:wrap;overflow:visible}
+@media(max-width:680px){.hero{grid-template-columns:minmax(0,1fr)}.wrap{width:100%;padding-inline:20px}.header{width:calc(100% - 24px);margin-inline:auto}.hero-copy{overflow-wrap:anywhere}.portrait-stage{max-width:100%}.orbit{max-width:100%}footer{gap:12px;flex-wrap:wrap}.editor input[type=file]{overflow:hidden}}

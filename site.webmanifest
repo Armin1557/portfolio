@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "مرتضی فروزان | Morteza Forozan",
+  "short_name": "فروزان",
+  "lang": "fa",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fafbfc",
+  "theme_color": "#0673ff",
+  "icons": [
+    {
+      "src": "assets/logo-light.png",
+      "sizes": "1080x1080",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
