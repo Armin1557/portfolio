@@ -35,7 +35,12 @@ export async function handleContact(request,env){
   const text=['درخواست همکاری جدید',...Object.keys(allowedFields).map(k=>labels[k]+': '+(data[k]||'—')),'شناسه: '+reference].join('\n');
   const response=await fetch('https://api.telegram.org/bot'+settings(env).token+'/sendMessage',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id:settings(env).chat,text,link_preview_options:{is_disabled:true}}),signal:AbortSignal.timeout(15000),redirect:'error'});
   const result=await response.json();
-  if(!response.ok||!result.ok){console.error('contact_delivery_failed',{status:response.status});return reply({error:'ارسال تأیید نشد. از ایمیل استفاده کن یا متن درخواست را دانلود کن.'},502);}
+  if(!response.ok||!result.ok){
+   const code=result.error_code||response.status;
+   console.error('contact_delivery_failed',{status:response.status,telegramCode:code});
+   const reason=code===401?'توکن ثبت‌شده در میزبان توسط تلگرام پذیرفته نشد.':code===403?'ربات اجازهٔ ارسال به چت مقصد را ندارد؛ مسدودبودن ربات را بررسی کن.':code===400?'تلگرام مقصد یا مشخصات پیام را نپذیرفت؛ شناسهٔ چت و Start ربات را بررسی کن.':code===429?'محدودیت موقت تلگرام؛ کمی بعد تلاش کن.':'ارسال به تلگرام تأیید نشد.';
+   return reply({error:reason,code:'telegram_'+code},502);
+  }
   return reply({ok:true,reference});
- }catch(error){console.error('contact_delivery_error',{name:error?.name||'Error'});return reply({error:'ارسال تأیید نشد. از ایمیل استفاده کن یا متن درخواست را دانلود کن.'},502);}
+ }catch(error){console.error('contact_delivery_error',{name:error?.name||'Error'});return reply({error:'ارتباط سرور با تلگرام کامل نشد. از ایمیل یا دانلود درخواست استفاده کن.',code:'telegram_transport_'+(error?.name||'Error')},502);}
 }
