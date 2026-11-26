@@ -18,7 +18,7 @@
   const published=await api('content');
   window.portfolioAdmin={...published,api};
   workspace.hidden=false;login.hidden=true;form.reset();
-  if(!loaded) { const script=document.createElement('script');script.src='editor.js';document.body.append(script);loaded=true; }
+  if(!loaded) { const script=document.createElement('script');script.src='editor.js?v='+encodeURIComponent(published.head);document.body.append(script);loaded=true; }
  }
  form.addEventListener('submit',async event=>{
   event.preventDefault(); const button=form.querySelector('button');button.disabled=true;message.textContent='در حال ورود…';

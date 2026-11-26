@@ -66,3 +66,6 @@ body.dark .image-gallery .project-card{background:var(--surface)}
 .video-gallery .portfolio-row{max-width:calc(480px * var(--row-ratio) + var(--gallery-gap) * var(--row-gaps))}
 @media(max-width:1000px){.image-gallery{--gallery-gap:16px}}
 @media(max-width:680px){.image-gallery{--gallery-gap:12px}.video-gallery{--gallery-gap:16px}}
+
+/* Stable mobile viewport and form focus. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;overflow-x:clip}body{max-width:100%;overflow-x:clip}button,a,input,select,textarea{touch-action:manipulation}input,select,textarea{font-size:16px!important;max-width:100%;min-width:0}img,video{max-width:100%}.request-grid>*{min-width:0}.request-section textarea{resize:vertical}.request-section{overflow-anchor:none}@media(max-width:680px){.hero h1{font-size:clamp(30px,9.8vw,43px)}.header{max-width:calc(100% - 24px)}dialog{max-width:calc(100vw - 24px);padding:18px}.actions>*{max-width:100%}}

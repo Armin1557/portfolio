@@ -11,7 +11,7 @@ test('missing configuration and invalid input never sends a message',async()=>{
  assert.equal((await handleContact(req(form,'https://evil.example'),env)).status,403);
  assert.equal((await handleContact(req({...form,website:'spam'}),env)).status,400);
  assert.equal((await handleContact(req({...form,email:'wrong'}),env)).status,400);
- assert.equal((await handleContact(req({...form,brief:'a'.repeat(1801)}),env)).status,400);
+ assert.equal((await handleContact(req({...form,brief:'a'.repeat(5001)}),env)).status,400);
 });
 test('Telegram delivery confirmation is required and uses a fixed recipient',async()=>{
  const old=globalThis.fetch;let calls=0;
@@ -32,4 +32,18 @@ test('configuration trims copied whitespace and reveals no credential values',as
  const response=await handleContact(new Request(origin+'/api/contact'),{TELEGRAM_BOT_TOKEN:'  '+env.TELEGRAM_BOT_TOKEN+'\n',TELEGRAM_CHAT_ID:' '+env.TELEGRAM_CHAT_ID+' '});
  const value=await response.json();assert.equal(value.enabled,true);assert.equal(value.configuration.botToken,'valid');assert.equal(value.version,'telegram-v2');assert.ok(!JSON.stringify(value).includes(env.TELEGRAM_BOT_TOKEN));
  const missing=await handleContact(new Request(origin+'/api/contact'),{});assert.equal((await missing.json()).configuration.chatId,'missing');
+});
+
+test('long valid briefs are delivered intact as a document',async()=>{
+ const old=globalThis.fetch;const brief='ط'.repeat(5000);
+ globalThis.fetch=async(url,options)=>{assert.ok(url.endsWith('/sendDocument'));assert.ok(options.body instanceof FormData);assert.ok((await options.body.get('document').text()).includes(brief));return Response.json({ok:true});};
+ try{assert.equal((await handleContact(req({...form,brief}),env)).status,200);}finally{globalThis.fetch=old;}
+});
+test('duplicate reference is acknowledged without sending twice',async()=>{
+ const old=globalThis.fetch;let calls=0;globalThis.fetch=async()=>{calls++;return Response.json({ok:true});};
+ try{const body={...form,requestId:crypto.randomUUID()};const first=await handleContact(req(body),env),second=await handleContact(req(body),env);assert.equal(first.status,200);assert.equal(second.status,200);assert.equal(calls,1);assert.equal((await first.json()).reference,(await second.json()).reference);}finally{globalThis.fetch=old;}
+});
+test('temporary Telegram server failure is retried, explicit rejection is not',async()=>{
+ const old=globalThis.fetch;let calls=0;globalThis.fetch=async()=>++calls===1?Response.json({ok:false,error_code:503},{status:503}):Response.json({ok:true});
+ try{assert.equal((await handleContact(req(form),env)).status,200);assert.equal(calls,2);}finally{globalThis.fetch=old;}
 });

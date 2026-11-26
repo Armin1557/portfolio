@@ -8,5 +8,10 @@ for name in ['index.html','style.css','app.js','content.json','admin.html','edit
     shutil.copy2(root/name,out/name)
 shutil.copytree(root/'assets',out/'assets')
 commit=os.environ.get('CF_PAGES_COMMIT_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
+for name in ['index.html','admin.html']:
+    page=(out/name).read_text()
+    for asset in ['style.css','app.js','admin-auth.js']:
+        page=page.replace('\"'+asset+'\"','\"'+asset+'?v='+commit+'\"')
+    (out/name).write_text(page)
 (out/'deployment.json').write_text(json.dumps({'commit':commit}))
 print('Static assets ready in dist/')

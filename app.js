@@ -216,15 +216,19 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 });
 const requestForm = document.querySelector('#collaboration-form');
 let requestText = '';
+let requestId=crypto.randomUUID();let delivered=false;
+try{const saved=JSON.parse(localStorage.getItem('portfolio-request-draft')||'null');if(saved){for(const [key,value]of Object.entries(saved.fields||{}))if(requestForm.elements[key]&&typeof value==='string')requestForm.elements[key].value=value;requestId=saved.requestId||requestId;}}catch{}
+function storeRequestDraft(){try{localStorage.setItem('portfolio-request-draft',JSON.stringify({requestId,fields:Object.fromEntries(new FormData(requestForm))}));}catch{}}
+requestForm.addEventListener('input',()=>{requestId=crypto.randomUUID();delivered=false;storeRequestDraft();});
 function resetRequestResult() {
  document.querySelector('#request-result').hidden = true;
 }
-requestForm.addEventListener('input', resetRequestResult);
+requestForm.addEventListener('input',()=>{resetRequestResult();const button=requestForm.querySelector('button[type=submit]');button.disabled=false;button.textContent=text('ارسال درخواست همکاری','Send collaboration request');});
 requestForm.addEventListener('submit', async event => {
  event.preventDefault();
  const fields = new FormData(requestForm);
  const sendButton=requestForm.querySelector('button[type=submit]')||requestForm.querySelector('button');
- if(sendButton.disabled)return;
+ if(sendButton.disabled||delivered)return;
  const service = requestForm.elements.service.selectedOptions[0].textContent;
  requestText = [
   text('درخواست همکاری با مرتضی فروزان', 'Collaboration request for Morteza Forozan'),
@@ -253,15 +257,16 @@ requestForm.addEventListener('submit', async event => {
  document.querySelector('#request-download').textContent = text('دانلود متن درخواست', 'Download request');
  document.querySelector('#request-result').hidden = false;
  const status=document.querySelector('#request-status');
- status.textContent=text('در حال ارسال درخواست…','Sending your request…');sendButton.disabled=true;
+ status.textContent=text('در حال ارسال درخواست…','Sending your request…');sendButton.disabled=true;const formControls=[...requestForm.querySelectorAll('input,select,textarea')];const disabledBefore=formControls.map(el=>el.disabled);formControls.forEach(el=>el.disabled=true);
  try{
-  const payload=Object.fromEntries(fields);payload.service=service;payload.quantity=requestForm.elements.quantity.selectedOptions[0].textContent;
+  try{localStorage.setItem('portfolio-request-draft',JSON.stringify({requestId,fields:Object.fromEntries(fields)}));}catch{}const payload=Object.fromEntries(fields);payload.requestId=requestId;payload.service=service;payload.quantity=requestForm.elements.quantity.selectedOptions[0].textContent;
   const endpoint=location.hostname==='armin1557.github.io'?'https://portfolio-forouzan.pages.dev/api/contact':'/api/contact';
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:AbortSignal.timeout(25000)});
+  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),75000);let response;try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});}finally{clearTimeout(timer);}
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(lang==='fa'?(result.error||'ارسال تأیید نشد.'):'Delivery was not confirmed. Please use email or download your request.');
+  delivered=true;try{localStorage.removeItem('portfolio-request-draft');}catch{}
   status.textContent=text('درخواستت ارسال شد. برای هماهنگی با تو تماس می‌گیرم.','Your request was sent. I will contact you to discuss it.');
- }catch(error){status.textContent=text('ارسال خودکار تأیید نشد. می‌تونی از ایمیل یا دانلود متن درخواست استفاده کنی. ','Delivery was not confirmed. You can use email or download a copy. ')+(error.name==='TypeError'||error.name==='TimeoutError'?'':error.message);}
- finally{sendButton.disabled=false;}
+ }catch(error){status.textContent=text('درخواست هنوز تأیید نشده؛ متن فرم حفظ شده و می‌تونی دوباره تلاش کنی یا نسخهٔ متنی را دانلود کنی. ','Delivery is not confirmed. Your draft is saved; retry or download a copy. ')+(error.name==='TypeError'||error.name==='TimeoutError'||error.name==='AbortError'?'':error.message);}
+ finally{formControls.forEach((el,i)=>el.disabled=disabledBefore[i]);sendButton.disabled=delivered;if(delivered)sendButton.textContent=text('ارسال شد','Sent');}
 });
 document.querySelector('#request-download').addEventListener('click', () => {
  const blob = new Blob(['\ufeff' + requestText], { type: 'text/plain;charset=utf-8' });
