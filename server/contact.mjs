@@ -7,7 +7,7 @@ function settings(env){
  return {token,chat,tokenStatus:!token?'missing':/^\d+:[A-Za-z0-9_-]+$/.test(token)?'valid':'invalid',chatStatus:!chat?'missing':/^-?\d+$/.test(chat)?'valid':'invalid'};
 }
 function ready(env){const s=settings(env);return s.tokenStatus==='valid'&&s.chatStatus==='valid';}
-function origins(request,env){return new Set([new URL(request.url).origin,'https://armin1557.github.io',...(env.CONTACT_ALLOWED_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean)]);}
+function origins(request,env){return new Set([new URL(request.url).origin,'https://armin1557.github.io','https://forouzanwork.ir','https://www.forouzanwork.ir',...(env.CONTACT_ALLOWED_ORIGINS||'').split(',').map(x=>x.trim()).filter(Boolean)]);}
 export async function handleContact(request,env){
  const origin=request.headers.get('Origin');const allowed=origins(request,env).has(origin);
  const headers={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Vary':'Origin',...(allowed?{'Access-Control-Allow-Origin':origin}: {})};

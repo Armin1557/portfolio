@@ -245,7 +245,7 @@ requestForm.addEventListener('submit', async event => {
  status.textContent=text('در حال ارسال درخواست…','Sending your request…');sendButton.disabled=true;const formControls=[...requestForm.querySelectorAll('input,select,textarea')];const disabledBefore=formControls.map(el=>el.disabled);formControls.forEach(el=>el.disabled=true);
  try{
   try{localStorage.setItem('portfolio-request-draft',JSON.stringify({requestId,fields:Object.fromEntries(fields)}));}catch{}const payload=Object.fromEntries(fields);payload.requestId=requestId;payload.service=service;payload.quantity=requestForm.elements.quantity.selectedOptions[0].textContent;
-  const endpoint=location.hostname==='armin1557.github.io'?'https://portfolio-forouzan.pages.dev/api/contact':'/api/contact';
+  const endpoint=['armin1557.github.io','forouzanwork.ir','www.forouzanwork.ir'].includes(location.hostname)?'https://api.forouzanwork.ir/api/contact':'/api/contact';
   const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),75000);let response;try{response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload),signal:controller.signal});}finally{clearTimeout(timer);}
   const result=await response.json();if(!response.ok||!result.ok)throw new Error(lang==='fa'?(result.error||'ارسال تأیید نشد.'):'Delivery was not confirmed. Please use email or download your request.');
   delivered=true;try{localStorage.removeItem('portfolio-request-draft');}catch{}

@@ -67,7 +67,7 @@ document.querySelector('#reload-published').addEventListener('click',async()=>{
 function waitForDeployment(commit){
  clearTimeout(deploymentTimer);const started=Date.now();
  const check=async()=>{
-  try{const response=await fetch('deployment.json?t='+Date.now(),{cache:'no-store'});if(response.ok){const data=await response.json();if(data.commit===commit){status('انتشار انجام شد. نمونه‌کارها در نسخهٔ عمومی سایت آماده‌اند.');return;}}}catch{}
+  try{const data=await window.portfolioAdmin.api('deployment');if(data.commit===commit){status('انتشار انجام شد. نمونه‌کارها در نسخهٔ عمومی سایت آماده‌اند.');return;}}catch{}
   if(Date.now()-started>240000){status('تغییرات در GitHub ثبت شده، ولی آماده‌شدن نسخهٔ عمومی هنوز تأیید نشده است. وضعیت استقرار میزبان را بررسی کن.');return;}
   deploymentTimer=setTimeout(check,10000);
  };check();

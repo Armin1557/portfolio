@@ -9,7 +9,7 @@ let cookie;
 function request(path,body,options={}) { return new Request(origin+'/api/admin/'+path,{method:body===undefined?'GET':'POST',headers:{Origin:origin,'CF-Connecting-IP':crypto.randomUUID(),...(body instanceof FormData?{}:{'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{}),...options.headers},...(body===undefined?{}:{body:body instanceof FormData?body:JSON.stringify(body)}),...options}); }
 async function call(path,body,options) { return handleAdmin(request(path,body,options),env,path); }
 test('fails closed until server secrets are configured',async()=>{assert.equal((await handleAdmin(request('session'),{},'session')).status,503);});
-test('anonymous writes and reads require authentication',async()=>{for(const [path,body] of [['session'],['content'],['publish',{}],['media',new FormData()]]) assert.equal((await call(path,body)).status,401);});
+test('anonymous writes and reads require authentication',async()=>{for(const [path,body] of [['session'],['content'],['deployment'],['publish',{}],['media',new FormData()]]) assert.equal((await call(path,body)).status,401);});
 test('rejects cross-origin login and wrong password',async()=>{assert.equal((await call('login',{password:env.ADMIN_PASSWORD},{headers:{Origin:'https://attacker.example'}})).status,403);assert.equal((await call('login',{password:'wrong'})).status,401);});
 test('rate limits repeated login attempts',async()=>{for(let i=0;i<5;i++) assert.equal((await call('login',{password:'wrong'},{headers:{Origin:origin,'CF-Connecting-IP':'rate-test'}})).status,401);assert.equal((await call('login',{password:'wrong'},{headers:{Origin:origin,'CF-Connecting-IP':'rate-test'}})).status,429);});
 test('sets signed HttpOnly secure session and accepts it',async()=>{const response=await call('login',{password:env.ADMIN_PASSWORD});assert.equal(response.status,200);const value=response.headers.get('set-cookie');assert.match(value,/Secure; HttpOnly; SameSite=Strict; Path=\//);cookie=value.split(';')[0];assert.equal((await call('session')).status,200);});
@@ -53,3 +53,13 @@ test('rejects oversized uploads, mismatched formats and traversal',async()=>{
  assert.equal((await call('media',new FormData(),{headers:{Origin:origin,Cookie:cookie,'content-length':String(26*1024*1024)}})).status,413);
 });
 test('logout clears the secure cookie',async()=>{const response=await call('logout',{});assert.match(response.headers.get('set-cookie'),/Max-Age=0/);});
+
+test('deployment checks the fixed public site without forwarding admin credentials',async()=>{
+ const actualFetch=globalThis.fetch;
+ const login=await call('login',{password:env.ADMIN_PASSWORD});cookie=login.headers.get('set-cookie').split(';')[0];
+ try{
+  globalThis.fetch=async(url,options)=>{assert.equal(new URL(url).origin,'https://forouzanwork.ir');assert.equal(new URL(url).pathname,'/deployment.json');assert.deepEqual(options.headers,{Accept:'application/json'});assert.equal(options.redirect,'error');return Response.json({commit:newHead});};
+  const response=await call('deployment');assert.equal(response.status,200);assert.equal((await response.json()).commit,newHead);
+  globalThis.fetch=async()=>Response.json({commit:'invalid'});assert.equal((await call('deployment')).status,502);
+ }finally{globalThis.fetch=actualFetch;}
+});

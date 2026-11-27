@@ -47,3 +47,11 @@ test('temporary Telegram server failure is retried, explicit rejection is not',a
  const old=globalThis.fetch;let calls=0;globalThis.fetch=async()=>++calls===1?Response.json({ok:false,error_code:503},{status:503}):Response.json({ok:true});
  try{assert.equal((await handleContact(req(form),env)).status,200);assert.equal(calls,2);}finally{globalThis.fetch=old;}
 });
+
+test('custom GitHub domain can preflight the separate contact API',async()=>{
+ for(const origin of ['https://forouzanwork.ir','https://www.forouzanwork.ir']){
+  const response=await handleContact(new Request('https://api.forouzanwork.ir/api/contact',{method:'OPTIONS',headers:{Origin:origin}}),env);
+  assert.equal(response.status,204);assert.equal(response.headers.get('Access-Control-Allow-Origin'),origin);
+ }
+ const response=await handleContact(new Request('https://api.forouzanwork.ir/api/contact',{method:'OPTIONS',headers:{Origin:'https://forouzanwork.ir.evil.example'}}),env);assert.equal(response.status,403);
+});
