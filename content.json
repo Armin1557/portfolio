@@ -1,7 +1,20 @@
 {
-  "projects": [],
+  "projects": [
+    {
+      "id": "b4dcbb53-05c0-4c04-b7d9-0ea00027792e",
+      "titleFa": "1",
+      "titleEn": "1",
+      "descriptionFa": "",
+      "descriptionEn": "",
+      "type": "image",
+      "width": 2000,
+      "height": 2000,
+      "cover": "assets/projects/b4dcbb53-05c0-4c04-b7d9-0ea00027792e-cover.webp",
+      "media": "https://forouzanwork.ir/"
+    }
+  ],
   "contact": {
-    "email": "",
+    "email": "mortezauumm67@gmail.com",
     "phone": "",
     "telegram": "",
     "whatsapp": "",
