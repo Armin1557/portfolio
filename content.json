@@ -1,20 +1,138 @@
 {
   "projects": [
     {
-      "id": "b4dcbb53-05c0-4c04-b7d9-0ea00027792e",
-      "titleFa": "1",
-      "titleEn": "1",
-      "descriptionFa": "",
-      "descriptionEn": "",
+      "id": "upload-1",
+      "titleFa": "تبلیغات کفش نایکی",
+      "titleEn": "تبلیغات کفش نایکی",
       "type": "image",
       "width": 2000,
       "height": 2000,
-      "cover": "assets/projects/b4dcbb53-05c0-4c04-b7d9-0ea00027792e-cover.webp",
-      "media": "https://forouzanwork.ir/"
+      "cover": "assets/projects/user-upload/A02-2.webp",
+      "media": "assets/projects/user-upload/A02-2.webp"
+    },
+    {
+      "id": "upload-2",
+      "titleFa": "تبلیغات هدفون اپل",
+      "titleEn": "تبلیغات هدفون اپل",
+      "type": "image",
+      "width": 2000,
+      "height": 2000,
+      "cover": "assets/projects/user-upload/A02.webp",
+      "media": "assets/projects/user-upload/A02.webp"
+    },
+    {
+      "id": "upload-3",
+      "titleFa": "تبلیغات ساعت هوشمند",
+      "titleEn": "تبلیغات ساعت هوشمند",
+      "type": "image",
+      "width": 2000,
+      "height": 2000,
+      "cover": "assets/projects/user-upload/A14.webp",
+      "media": "assets/projects/user-upload/A14.webp"
+    },
+    {
+      "id": "upload-4",
+      "titleFa": "کاور استراتژی گرافیکی",
+      "titleEn": "کاور استراتژی گرافیکی",
+      "type": "image",
+      "width": 2000,
+      "height": 2000,
+      "cover": "assets/projects/user-upload/A22.webp",
+      "media": "assets/projects/user-upload/A22.webp"
+    },
+    {
+      "id": "upload-5",
+      "titleFa": "بنر معرفی دختر گمشده",
+      "titleEn": "بنر معرفی دختر گمشده",
+      "type": "image",
+      "width": 1600,
+      "height": 900,
+      "cover": "assets/projects/user-upload/A28.webp",
+      "media": "assets/projects/user-upload/A28.webp"
+    },
+    {
+      "id": "upload-6",
+      "titleFa": "بنر معرفی فیلم خشم",
+      "titleEn": "بنر معرفی فیلم خشم",
+      "type": "image",
+      "width": 1600,
+      "height": 900,
+      "cover": "assets/projects/user-upload/A29.webp",
+      "media": "assets/projects/user-upload/A29.webp"
+    },
+    {
+      "id": "upload-7",
+      "titleFa": "بنر معرفی فهرست شیندلر",
+      "titleEn": "بنر معرفی فهرست شیندلر",
+      "type": "image",
+      "width": 1600,
+      "height": 900,
+      "cover": "assets/projects/user-upload/A30.webp",
+      "media": "assets/projects/user-upload/A30.webp"
+    },
+    {
+      "id": "upload-8",
+      "titleFa": "بنر انیمیشن آوا",
+      "titleEn": "بنر انیمیشن آوا",
+      "type": "image",
+      "width": 1600,
+      "height": 900,
+      "cover": "assets/projects/user-upload/A31.webp",
+      "media": "assets/projects/user-upload/A31.webp"
+    },
+    {
+      "id": "upload-9",
+      "titleFa": "بنر معرفی اوپنهایمر",
+      "titleEn": "بنر معرفی اوپنهایمر",
+      "type": "image",
+      "width": 1800,
+      "height": 700,
+      "cover": "assets/projects/user-upload/A46.webp",
+      "media": "assets/projects/user-upload/A46.webp"
+    },
+    {
+      "id": "upload-10",
+      "titleFa": "بنر عطر خوراکی‌های اغواکننده",
+      "titleEn": "بنر عطر خوراکی‌های اغواکننده",
+      "type": "image",
+      "width": 1600,
+      "height": 900,
+      "cover": "assets/projects/user-upload/A48.webp",
+      "media": "assets/projects/user-upload/A48.webp"
+    },
+    {
+      "id": "upload-11",
+      "titleFa": "پرتره مرتضی فروزان",
+      "titleEn": "پرتره مرتضی فروزان",
+      "type": "image",
+      "width": 1080,
+      "height": 1080,
+      "cover": "assets/projects/user-upload/Untitled-1.webp",
+      "media": "assets/projects/user-upload/Untitled-1.webp"
+    },
+    {
+      "id": "upload-12",
+      "titleFa": "کاور این آدم واقعاً دوستت دارد؟",
+      "titleEn": "کاور این آدم واقعاً دوستت دارد؟",
+      "type": "image",
+      "width": 2000,
+      "height": 2000,
+      "cover": "assets/projects/user-upload/این آدم واقعا....webp",
+      "media": "assets/projects/user-upload/این آدم واقعا....webp"
+    },
+    {
+      "id": "upload-video",
+      "titleFa": "نمونه‌کار ویدئو و تدوین",
+      "titleEn": "Video editing portfolio",
+      "type": "video",
+      "width": 644,
+      "height": 1080,
+      "cover": "assets/projects/user-upload/video-cover.webp",
+      "media": "assets/projects/user-upload/Final.mp4"
     }
   ],
   "contact": {
-    "email": "mortezauumm67@gmail.com",
+    "email": "",
     "phone": "",
     "telegram": "",
     "whatsapp": "",
