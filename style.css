@@ -79,3 +79,6 @@ main,.wrap,.hero-copy,.portrait-stage,.request-grid,.editor-grid,.skill-grid,.ai
 .specialties .wrap{flex-wrap:wrap;white-space:normal;overflow:clip;justify-content:center}
 .filters{flex-wrap:wrap;overflow:visible}
 @media(max-width:680px){.hero{grid-template-columns:minmax(0,1fr)}.wrap{width:100%;padding-inline:20px}.header{width:calc(100% - 24px);margin-inline:auto}.hero-copy{overflow-wrap:anywhere}.portrait-stage{max-width:100%}.orbit{max-width:100%}footer{gap:12px;flex-wrap:wrap}.editor input[type=file]{overflow:hidden}}
+
+/* Content stays visible even if animation or observation is delayed. */
+.motion-ready .reveal{opacity:1;transform:none}
