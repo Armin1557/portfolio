@@ -7,7 +7,7 @@ const services = {
  strategy:['هر محتوا، با یک هدف','Content with direction','شناخت مخاطب، انتخاب موضوع و برنامه‌ریزی مسیر انتشار محتوا.','Audience insight, topic selection and a clear content publishing plan.','◎']
 };
 let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fa';
-let siteData = {projects:[],contact:{phone:'',email:'',telegram:'',instagram:''}};
+let siteData = window.__portfolioPreview || window.__portfolioData || {projects:[],contact:{phone:'',email:'',telegram:'',instagram:''}};
 const text = (fa,en) => lang === 'fa' ? fa : en;
 const localized = (item, key) => item[key + (lang === 'fa' ? 'Fa' : 'En')] || item[key + 'Fa'] || item[key + 'En'] || '';
 function safeUrl(value,allowImage=false){if(allowImage&&/^data:image\/(png|jpeg|webp);base64,/i.test(value))return value;try{const url=new URL(value,location.href);return ['http:','https:','blob:'].includes(url.protocol)?url.href:'';}catch{return '';}}
@@ -168,8 +168,7 @@ document.querySelector('#theme').addEventListener('click', () => transitionPage(
 const dialog=document.querySelector('#project-dialog');function stopVideo(){dialog.querySelectorAll('video').forEach(video=>video.pause());}document.querySelector('#close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',stopVideo);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
 document.querySelector('#year').textContent=new Date().getFullYear();
 render();
-if(window.__portfolioPreview){siteData=window.__portfolioPreview;render();}
-else fetch('content.json').then(r=>{if(!r.ok)throw new Error('content');return r.json();}).then(data=>{siteData=data;render();}).catch(()=>{});
+if(!window.__portfolioPreview && !window.__portfolioData) fetch('content.json').then(r=>{if(!r.ok)throw new Error('content');return r.json();}).then(data=>{siteData=data;render();}).catch(()=>{});
 if('IntersectionObserver' in window){document.body.classList.add('motion-ready');const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}});},{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));}
 
 function prefersReducedMotion() {

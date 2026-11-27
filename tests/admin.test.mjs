@@ -1,11 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
 import {handleAdmin} from '../server/admin.mjs';
 const origin='https://portfolio.example';
 const env={ADMIN_PASSWORD:'test-only-password-long',SESSION_SECRET:'test-only-session-secret-at-least-32-characters',GITHUB_TOKEN:'test-only-token',GITHUB_REPOSITORY:'Armin1557/portfolio'};
 const oldHead='a'.repeat(40),newHead='b'.repeat(40),treeSha='c'.repeat(40),blobSha='d'.repeat(40);
-const original=JSON.parse(await readFile(new URL('../content.json',import.meta.url),'utf8'));
+const original={projects:[{id:'fixture',type:'image',titleFa:'آزمایش',titleEn:'Test',width:619,height:1100,cover:'assets/projects/work-01-cover.webp',media:'assets/projects/work-01-full.webp'}],contact:{email:'',phone:'',telegram:'',instagram:''}};
 let cookie;
 function request(path,body,options={}) { return new Request(origin+'/api/admin/'+path,{method:body===undefined?'GET':'POST',headers:{Origin:origin,'CF-Connecting-IP':crypto.randomUUID(),...(body instanceof FormData?{}:{'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{}),...options.headers},...(body===undefined?{}:{body:body instanceof FormData?body:JSON.stringify(body)}),...options}); }
 async function call(path,body,options) { return handleAdmin(request(path,body,options),env,path); }
@@ -42,7 +41,7 @@ test('publishes uploaded video and content atomically; rejects stale and forged 
   assert.equal((await call('publish',{baseHead:oldHead,content,assets:[]})).status,400);
   const result=await call('publish',{baseHead:oldHead,content,assets:[proof]});assert.equal(result.status,200);assert.equal((await result.json()).head,newHead);
   assert.equal(committedTree.tree.find(f=>f.path==='assets/projects/video-test-media.mp4').sha,blobSha);
-  assert.equal(JSON.parse(committedTree.tree.find(f=>f.path==='content.json').content).projects.length,20);
+  assert.equal(JSON.parse(committedTree.tree.find(f=>f.path==='content.json').content).projects.length,original.projects.length+1);
   assert.equal(changes.filter(([method,path])=>method==='PATCH'&&path==='git/refs/heads/main').length,1);
   assert.equal((await call('publish',{baseHead:oldHead,content,assets:[proof]})).status,409);
  } finally { globalThis.fetch=actualFetch; }
