@@ -89,10 +89,9 @@ function renderGallery(container, items, isVideo) {
  }
  const entries = [];
  items.forEach(item => {
-  const card = document.createElement('button');
+  const card = document.createElement('article');
   card.className = 'project-card ' + (isVideo ? 'video-card' : 'image-card');
-  card.type = 'button';
-  card.setAttribute('aria-label', text('باز کردن ', 'Open ') + localized(item, 'title'));
+  card.setAttribute('aria-label', localized(item, 'title'));
   const cover = document.createElement('img');
   cover.src = safeUrl(item.cover, true);
   cover.alt = '';
@@ -115,31 +114,19 @@ function renderGallery(container, items, isVideo) {
   cue.className = 'project-cue';
   cue.setAttribute('aria-hidden', 'true');
   cue.textContent = isVideo ? '▷' : '+';
-  card.append(cover, cue);
-  card.addEventListener('click', () => openProject(item));
+  if (isVideo) {
+   const video = document.createElement('video');
+   video.src = safeUrl(item.media, true);
+   video.poster = safeUrl(item.cover, true);
+   video.controls = true; video.playsInline = true; video.preload = 'none';
+   video.setAttribute('aria-label', localized(item, 'title'));
+   card.append(video);
+  } else { card.append(cover); }
   container.append(card);
  });
  galleryEntries.set(container, entries);
  arrangeImages(container);
  galleryResize?.observe(container);
-}
-function openProject(item) {
- const detail = document.querySelector('#project-detail');
- detail.replaceChildren();
- const mediaUrl = safeUrl(item.media, true);
- const media = document.createElement(item.type === 'video' && mediaUrl ? 'video' : 'img');
- media.src = mediaUrl || safeUrl(item.cover, true);
- if (media.tagName === 'VIDEO') {
-  media.controls = true;
-  media.playsInline = true;
-  media.preload = 'metadata';
- } else {
-  media.alt = localized(item, 'title');
- }
- detail.append(media);
- const dialog = document.querySelector('#project-dialog');
- dialog.setAttribute('aria-label', localized(item, 'title'));
- dialog.showModal();
 }
 function render(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
@@ -165,7 +152,6 @@ document.querySelector('#theme').addEventListener('click', () => transitionPage(
  document.body.classList.toggle('dark');
  try { localStorage.setItem('mf-theme', document.body.classList.contains('dark') ? 'dark' : 'light'); } catch {}
 }));
-const dialog=document.querySelector('#project-dialog');function stopVideo(){dialog.querySelectorAll('video').forEach(video=>video.pause());}document.querySelector('#close-dialog').addEventListener('click',()=>dialog.close());dialog.addEventListener('close',stopVideo);dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close();});
 document.querySelector('#year').textContent=new Date().getFullYear();
 render();
 if(!window.__portfolioPreview && !window.__portfolioData) fetch('content.json').then(r=>{if(!r.ok)throw new Error('content');return r.json();}).then(data=>{siteData=data;render();}).catch(()=>{});
@@ -345,4 +331,9 @@ function renderContacts() {
   phoneLink.textContent = phone;
   container.append(phoneLink);
  }
+}
+
+if(new URLSearchParams(location.search).get('preview')==='1' && window.opener){
+ window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==window.opener||event.data?.type!=='portfolio-preview')return;const value=event.data.content;if(!value||!Array.isArray(value.projects))return;siteData=value;render();});
+ window.opener.postMessage({type:'portfolio-preview-ready'},location.origin);
 }

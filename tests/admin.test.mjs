@@ -4,7 +4,7 @@ import {handleAdmin} from '../server/admin.mjs';
 const origin='https://portfolio.example';
 const env={ADMIN_PASSWORD:'test-only-password-long',SESSION_SECRET:'test-only-session-secret-at-least-32-characters',GITHUB_TOKEN:'test-only-token',GITHUB_REPOSITORY:'Armin1557/portfolio'};
 const oldHead='a'.repeat(40),newHead='b'.repeat(40),treeSha='c'.repeat(40),blobSha='d'.repeat(40);
-const original={projects:[{id:'fixture',type:'image',titleFa:'آزمایش',titleEn:'Test',width:619,height:1100,cover:'assets/projects/work-01-cover.webp',media:'assets/projects/work-01-full.webp'}],contact:{email:'',phone:'',telegram:'',instagram:''}};
+const original={projects:[{id:'fixture',type:'image',titleFa:'آزمایش',titleEn:'Test',width:619,height:1100,cover:'assets/projects/user-upload/A02.webp',media:'assets/projects/user-upload/این آدم واقعا....webp'}],contact:{email:'',phone:'',telegram:'',instagram:''}};
 let cookie;
 function request(path,body,options={}) { return new Request(origin+'/api/admin/'+path,{method:body===undefined?'GET':'POST',headers:{Origin:origin,'CF-Connecting-IP':crypto.randomUUID(),...(body instanceof FormData?{}:{'Content-Type':'application/json'}),...(cookie?{Cookie:cookie}:{}),...options.headers},...(body===undefined?{}:{body:body instanceof FormData?body:JSON.stringify(body)}),...options}); }
 async function call(path,body,options) { return handleAdmin(request(path,body,options),env,path); }

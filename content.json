@@ -101,16 +101,6 @@
       "media": "assets/projects/user-upload/A48.webp"
     },
     {
-      "id": "upload-11",
-      "titleFa": "پرتره مرتضی فروزان",
-      "titleEn": "پرتره مرتضی فروزان",
-      "type": "image",
-      "width": 1080,
-      "height": 1080,
-      "cover": "assets/projects/user-upload/Untitled-1.webp",
-      "media": "assets/projects/user-upload/Untitled-1.webp"
-    },
-    {
       "id": "upload-12",
       "titleFa": "کاور این آدم واقعاً دوستت دارد؟",
       "titleEn": "کاور این آدم واقعاً دوستت دارد؟",
@@ -134,10 +124,10 @@
   "contact": {
     "email": "",
     "phone": "",
-    "telegram": "",
-    "whatsapp": "",
-    "whatsappHandle": "",
-    "linkedin": "",
-    "instagram": ""
+    "telegram": "https://t.me/forouzan100",
+    "whatsapp": "https://wa.me/forouzan100",
+    "whatsappHandle": "@forouzan100",
+    "linkedin": "https://www.linkedin.com/in/morteza-forozan-723902269",
+    "instagram": "https://instagram.com/shadow.cre"
   }
 }
