@@ -30,3 +30,14 @@ for name in ['index.html','admin.html']:
     (out/name).write_text(page)
 (out/'deployment.json').write_text(json.dumps({'commit':commit}))
 print('Static assets ready in dist/')
+
+# GitHub's static host needs a directory index for the old /admin entry point.
+# Cloudflare keeps its existing clean /admin.html route and same-origin session.
+if os.environ.get('PORTFOLIO_PUBLIC_HOST') == 'github-pages':
+    (out/'admin').mkdir()
+    (out/'admin'/'index.html').write_text(
+        '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta name="robots" content="noindex,nofollow">'
+        '<meta http-equiv="refresh" content="0;url=https://api.forouzanwork.ir/admin">'
+        '<title>ورود مدیریت</title><a href="https://api.forouzanwork.ir/admin">ورود مدیریت</a></html>')

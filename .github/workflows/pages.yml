@@ -57,6 +57,8 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.sha }}
       - run: python3 scripts/build.py
+        env:
+          PORTFOLIO_PUBLIC_HOST: github-pages
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
