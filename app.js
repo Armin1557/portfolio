@@ -341,7 +341,6 @@ function renderContacts() {
   caption.textContent = text(platform.fa, platform.en);
   card.append(badge, heading, handle, caption);
   container.append(card);
-  if(preview&&!isVideo)improveCover(cover,safeUrl(item.displayCover||item.cover,true));
  });
  if (contact.email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email)) {
   const email = document.createElement('a');
