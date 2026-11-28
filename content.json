@@ -1,6 +1,106 @@
 {
   "projects": [
     {
+      "id": "nov-eyfel",
+      "titleFa": "تبلیغات خوشبوکننده ایفل",
+      "titleEn": "Eyfel diffuser advertisement",
+      "type": "image",
+      "width": 2000,
+      "height": 2000,
+      "cover": "assets/projects/nov-2026/eyfel.webp",
+      "media": "assets/projects/nov-2026/eyfel.webp"
+    },
+    {
+      "id": "nov-perfume",
+      "titleFa": "طراحی تبلیغات عطر",
+      "titleEn": "Perfume advertisement",
+      "type": "image",
+      "width": 2000,
+      "height": 2000,
+      "cover": "assets/projects/nov-2026/perfume.webp",
+      "media": "assets/projects/nov-2026/perfume.webp"
+    },
+    {
+      "id": "nov-perfume-guide",
+      "titleFa": "کاور معرفی عطرهای زنانه",
+      "titleEn": "Perfume editorial cover",
+      "type": "image",
+      "width": 2000,
+      "height": 2000,
+      "cover": "assets/projects/nov-2026/perfume-guide.webp",
+      "media": "assets/projects/nov-2026/perfume-guide.webp"
+    },
+    {
+      "id": "nov-arka-jewelry",
+      "titleFa": "تبلیغات جواهرات آرکا",
+      "titleEn": "Arka Jewelry advertisement",
+      "type": "image",
+      "width": 1122,
+      "height": 1402,
+      "cover": "assets/projects/nov-2026/arka-jewelry.webp",
+      "media": "assets/projects/nov-2026/arka-jewelry.webp"
+    },
+    {
+      "id": "nov-asoude-shopping",
+      "titleFa": "بنر فروشگاه آسوده خرید",
+      "titleEn": "Asoude shopping banner",
+      "type": "image",
+      "width": 2048,
+      "height": 699,
+      "cover": "assets/projects/nov-2026/asoude-shopping.webp",
+      "media": "assets/projects/nov-2026/asoude-shopping.webp"
+    },
+    {
+      "id": "nov-mind-motion",
+      "titleFa": "موشن‌گرافیک ذهن و واقعیت",
+      "titleEn": "Mind and reality motion design",
+      "type": "video",
+      "width": 608,
+      "height": 1080,
+      "cover": "assets/projects/nov-2026/mind-motion-cover.webp",
+      "media": "assets/projects/nov-2026/mind-motion.mp4"
+    },
+    {
+      "id": "nov-talk-edit",
+      "titleFa": "تدوین ویدئوی گفت‌وگو",
+      "titleEn": "Talking-head video editing",
+      "type": "video",
+      "width": 608,
+      "height": 1080,
+      "cover": "assets/projects/nov-2026/talk-edit-cover.webp",
+      "media": "assets/projects/nov-2026/talk-edit.mp4"
+    },
+    {
+      "id": "nov-cinematic",
+      "titleFa": "تدوین ویدئوی روایی",
+      "titleEn": "Narrative video editing",
+      "type": "video",
+      "width": 608,
+      "height": 1080,
+      "cover": "assets/projects/nov-2026/cinematic-cover.webp",
+      "media": "assets/projects/nov-2026/cinematic.mp4"
+    },
+    {
+      "id": "nov-social-edit",
+      "titleFa": "تدوین ویدئو برای اینستاگرام",
+      "titleEn": "Instagram video editing",
+      "type": "video",
+      "width": 680,
+      "height": 1080,
+      "cover": "assets/projects/nov-2026/social-edit-cover.webp",
+      "media": "assets/projects/nov-2026/social-edit.mp4"
+    },
+    {
+      "id": "nov-company",
+      "titleFa": "موشن معرفی شرکت",
+      "titleEn": "Company introduction motion design",
+      "type": "video",
+      "width": 608,
+      "height": 1080,
+      "cover": "assets/projects/nov-2026/company-cover.webp",
+      "media": "assets/projects/nov-2026/company.mp4"
+    },
+    {
       "id": "upload-1",
       "titleFa": "تبلیغات کفش نایکی",
       "titleEn": "تبلیغات کفش نایکی",

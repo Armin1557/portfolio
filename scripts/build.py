@@ -46,7 +46,7 @@ for name in ['index.html','admin.html']:
                 src=html.escape(item.get('displayCover') or item.get('cover',''),quote=True)
                 width=item.get('width',1);height=item.get('height',1);ratio=width/height
                 if item.get('type')=='video':
-                    media='<video src="'+html.escape(item.get('media',''),quote=True)+'" poster="'+src+'" controls playsinline preload="none" aria-label="'+title+'"></video>'
+                    media='<video src="'+html.escape(item.get('media',''),quote=True)+'" poster="'+src+'" controls controlslist="nodownload" draggable="false" playsinline preload="none" aria-label="'+title+'"></video>'
                 else:
                     srcset=', '.join(html.escape(v['src'],quote=True)+' '+str(v['width'])+'w' for v in item.get('coverSources',[]))
                     media='<img src="'+src+'" srcset="'+srcset+'" sizes="(max-width:680px) calc(100vw - 40px), (max-width:1180px) 80vw, 1116px" width="'+str(width)+'" height="'+str(height)+'" loading="lazy" decoding="async" alt="'+title+'">'

@@ -90,3 +90,6 @@ main,.wrap,.hero-copy,.portrait-stage,.request-grid,.editor-grid,.skill-grid,.ai
 
 /* Keep failed image requests recoverable without retaining a blurry thumbnail. */
 .image-retry{position:absolute;inset:auto 12px 12px;margin:auto;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font-size:14px}.image-retry[hidden]{display:none}.image-gallery img{color:var(--muted);font-size:14px}.social-icon img{object-fit:contain}
+
+/* Additional batches mount only after a visitor asks for them. */
+.gallery-batch{display:flex;flex-direction:column;gap:var(--gallery-gap,20px);min-width:0;width:100%}.gallery-actions{display:flex;justify-content:center;margin-top:28px}.gallery-actions:has(button[hidden]){display:none}.gallery-actions button[hidden]{display:none}.gallery-batch img,.gallery-batch video{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.gallery-batch img{pointer-events:none;-webkit-user-drag:none}

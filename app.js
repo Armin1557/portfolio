@@ -11,11 +11,30 @@ let siteData = window.__portfolioPreview || window.__portfolioData || {projects:
 const text = (fa,en) => lang === 'fa' ? fa : en;
 const localized = (item, key) => item[key + (lang === 'fa' ? 'Fa' : 'En')] || item[key + 'Fa'] || item[key + 'En'] || '';
 function safeUrl(value,allowImage=false){if(allowImage&&/^data:image\/(png|jpeg|webp);base64,/i.test(value))return value;try{const url=new URL(value,location.href);return ['http:','https:','blob:'].includes(url.protocol)?url.href:'';}catch{return '';}}
+const galleryPageSize = {image:8, video:3};
+const galleryVisible = {...galleryPageSize};
 function renderProjects() {
- const images = siteData.projects.filter(item => item.type !== 'video');
- const videos = siteData.projects.filter(item => item.type === 'video');
- renderGallery(document.querySelector('#projects'), images, false);
- renderGallery(document.querySelector('#video-projects'), videos, true);
+ for (const [kind, id, actionsId] of [['image','projects','more-projects'],['video','video-projects','more-videos']]) {
+  const container=document.getElementById(id), actions=document.getElementById(actionsId);
+  container.querySelectorAll('.gallery-batch').forEach(batch=>galleryResize?.unobserve(batch));
+  container.replaceChildren(); actions.replaceChildren();
+  const items=siteData.projects.filter(item=>(item.type==='video')===(kind==='video'));
+  let shown=Math.min(galleryVisible[kind],items.length);
+  renderGallery(container,items.slice(0,shown),kind==='video');
+  const more=document.createElement('button');
+  more.type='button'; more.className='button secondary'; more.setAttribute('aria-controls',id);
+  function update(){
+   more.hidden=shown>=items.length;
+   more.textContent=text('نمونه‌های بیشتر','More work')+' ('+Math.max(0,items.length-shown).toLocaleString(lang==='fa'?'fa-IR':'en')+')';
+  }
+  more.addEventListener('click',()=>{
+   if (shown>=items.length) return;
+   const end=Math.min(shown+galleryPageSize[kind],items.length);
+   renderGallery(container,items.slice(shown,end),kind==='video');
+   shown=end; galleryVisible[kind]=shown; update();
+  });
+  update(); actions.append(more);
+ }
 }
 const galleryEntries = new WeakMap();
 const galleryModes = new WeakMap();
@@ -27,7 +46,7 @@ function arrangeImages(container) {
  if (!entries?.length) return;
  const mode = galleryMode(container.clientWidth);
  galleryModes.set(container, mode);
- const limits = container.id === 'video-projects'
+ const limits = container.dataset.galleryType === 'video'
   ? {phone:[1,1,1,1],small:[2,2,1,1],tablet:[3,2,2,1],desktop:[3,3,2,1]}[mode]
   : {phone:[2,1,1,1],small:[2,2,1,1],tablet:[3,3,2,1],desktop:[4,4,3,1]}[mode];
  const groups = [[],[],[],[]];
@@ -66,12 +85,14 @@ const galleryResize = 'ResizeObserver' in window ? new ResizeObserver(entries =>
  }
 }) : null;
 if (!galleryResize) window.addEventListener('resize', () => {
- arrangeImages(document.querySelector('#projects'));
- arrangeImages(document.querySelector('#video-projects'));
+ document.querySelectorAll('.gallery-batch').forEach(arrangeImages);
 });
-function renderGallery(container, items, isVideo) {
- container.replaceChildren();
- galleryEntries.delete(container);
+function renderGallery(parent, items, isVideo) {
+ const container=document.createElement('div');
+ container.className='gallery-batch'; container.dataset.galleryType=isVideo?'video':'image';
+ parent.append(container);
+ container.addEventListener('contextmenu',event=>event.preventDefault());
+ container.addEventListener('dragstart',event=>event.preventDefault());
  if (!items.length) {
   const empty = document.createElement('div');
   empty.className = 'gallery-empty';
@@ -100,6 +121,8 @@ function renderGallery(container, items, isVideo) {
   }
   cover.alt = localized(item, 'title');
   cover.loading = 'lazy';
+  cover.draggable = false;
+  cover.setAttribute('draggable','false');
   cover.decoding = 'async';
   const ratio = Number(item.width) > 0 && Number(item.height) > 0 ? item.width / item.height : 1;
   const entry = {card, ratio};
@@ -123,6 +146,9 @@ function renderGallery(container, items, isVideo) {
    video.src = safeUrl(item.media, true);
    video.poster = safeUrl(item.displayCover || item.cover, true);
    video.controls = true; video.playsInline = true; video.preload = 'none';
+   video.setAttribute('controlslist','nodownload');
+   video.setAttribute('draggable','false');
+   video.addEventListener('contextmenu',event=>event.preventDefault());
    video.setAttribute('aria-label', localized(item, 'title'));
    card.append(video);
   } else { card.append(cover); }

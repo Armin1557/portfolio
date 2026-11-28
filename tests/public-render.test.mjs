@@ -21,13 +21,13 @@ function page(data){
  return {document,window};
 }
 function assertContent(document){
- assert.equal(document.querySelectorAll('#projects article').length,content.projects.filter(p=>p.type==='image').length);
- assert.equal(document.querySelectorAll('#video-projects video').length,content.projects.filter(p=>p.type==='video').length);
+ assert.equal(document.querySelectorAll('#projects article').length,Math.min(8,content.projects.filter(p=>p.type==='image').length));
+ assert.equal(document.querySelectorAll('#video-projects video').length,Math.min(3,content.projects.filter(p=>p.type==='video').length));
  const links=[...document.querySelectorAll('#contact-links .social-card')].map(a=>a.getAttribute('href'));
  assert.deepEqual(links,['telegram','whatsapp','linkedin','instagram'].map(k=>content.contact[k]));
  assert.ok(document.querySelector('#collaboration-form').querySelector('button'));
 }
-test('the entire public script builds every project and all four social links',()=>{
+test('the public page initially renders bounded galleries and all four social links',()=>{
  const {document}=page(content);assertContent(document);
 });
 test('embedded image previews and a language change keep the full page working',()=>{
@@ -36,4 +36,28 @@ test('embedded image previews and a language change keep the full page working',
  assert.ok(!document.querySelector('#projects img').getAttribute('src').startsWith('data:'));
  document.querySelector('#language').dispatchEvent(new window.Event('click'));assertContent(document);
  assert.equal(document.documentElement.lang,'en');
+});
+
+test('more work appends each batch without recreating playing videos and preserves counts across language changes',()=>{
+ const {document,window}=page(content);
+ const firstImage=document.querySelector('#projects img');
+ const firstVideo=document.querySelector('#video-projects video');firstVideo.currentTime=7;
+ assert.equal(firstVideo.getAttribute('controlslist'),'nodownload');
+ assert.equal(firstImage.getAttribute('draggable'),'false');
+ const moreImages=document.querySelector('#more-projects button');
+ moreImages.click();
+ assert.equal(document.querySelectorAll('#projects article').length,16);
+ assert.equal(document.querySelector('#projects img'),firstImage);
+ assert.equal(document.querySelector('#video-projects video'),firstVideo);
+ document.querySelector('#more-videos button').click();
+ assert.equal(document.querySelectorAll('#video-projects video').length,6);
+ assert.equal(document.querySelector('#video-projects video'),firstVideo);
+ assert.equal(firstVideo.currentTime,7);
+ assert.equal(document.querySelector('#more-videos button').hidden,true);
+ assert.equal(moreImages.hidden,true);
+ document.querySelector('#language').dispatchEvent(new window.Event('click'));
+ assert.equal(document.querySelectorAll('#projects article').length,16);
+ assert.equal(document.querySelectorAll('#video-projects video').length,6);
+ const event=new window.Event('contextmenu',{bubbles:true,cancelable:true});
+ document.querySelector('#projects img').dispatchEvent(event);assert.equal(event.defaultPrevented,true);
 });

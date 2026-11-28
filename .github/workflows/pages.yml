@@ -22,7 +22,7 @@ jobs:
           from zipfile import ZipFile
           root=Path.cwd()
           archive=root/'morteza-portfolio-final.zip'
-          if archive.exists():
+          if archive.exists() and not (root/'index.html').exists():
               with ZipFile(archive) as z:
                   for info in z.infolist():
                       p=Path(info.filename)
