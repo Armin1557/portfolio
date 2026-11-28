@@ -36,7 +36,7 @@ for name in ['index.html','admin.html']:
         asset_map={p.as_posix():inline_image(p.as_posix()) for p in
             [p.relative_to(root) for folder in ('social','tools') for p in (root/'assets'/folder).iterdir() if p.suffix in ('.svg','.webp','.png') and p.stat().st_size < 20_000]}
         for path in re.findall(r'<img[^>]+src="(assets/[^"]+)"',page):
-            if path=='assets/portrait.webp' or path.startswith(('assets/brand/','assets/tools/')):
+            if path=='assets/portrait.webp' or (path.startswith(('assets/brand/','assets/tools/')) and (root/path).stat().st_size < 20_000):
                 page=page.replace('src="'+path+'"','src="'+inline_image(path)+'"')
         # Pre-render content so search engines and visitors see it without waiting for JS.
         def gallery(items):
