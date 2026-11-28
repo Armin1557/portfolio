@@ -21,7 +21,15 @@ for name in ['index.html','admin.html']:
     for asset in ['style.css','app.js','admin-auth.js']:
         page=page.replace('\"'+asset+'\"','\"'+asset+'?v='+commit+'\"')
     if name == 'index.html':
-        data=json.dumps(json.loads((root/'content.json').read_text()),ensure_ascii=False).replace('<', chr(92)+'u003c').replace('>', chr(92)+'u003e').replace('&', chr(92)+'u0026')
+        content=json.loads((root/'content.json').read_text())
+        if os.environ.get('PORTFOLIO_PUBLIC_HOST') == 'github-pages':
+            from media import prepare, webp
+            from PIL import Image
+            content=prepare(content,root,out)
+            with Image.open(root/'assets/portrait.webp') as portrait:
+                hero='data:image/webp;base64,'+base64.b64encode(webp(portrait,800,80)).decode()
+            page=page.replace('src="assets/portrait.webp"','src="'+hero+'"')
+        data=json.dumps(content,ensure_ascii=False).replace('<', chr(92)+'u003c').replace('>', chr(92)+'u003e').replace('&', chr(92)+'u0026')
         page=page.replace('<script src=\"app.js', '<script>window.__portfolioData='+data+';</script><script src=\"app.js')
         page=re.sub(r'<script src="app\.js\?v=[a-f0-9]+" defer></script>',lambda _: '<script>'+app+'</script>',page)
     # Critical styles and fonts arrive in the document, with no network waterfall.
