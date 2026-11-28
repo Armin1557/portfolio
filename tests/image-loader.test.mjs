@@ -14,7 +14,7 @@ test('full-quality responsive covers survive slow connections and can be retried
  vm.runInNewContext(source,{window,document,location:new URL('https://forouzanwork.ir/'),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout,clearTimeout,FormData,Blob});
  const img=document.querySelector('#projects img');const retry=document.querySelector('.image-retry');
  assert.match(img.src,/assets\/sharp.webp$/);assert.ok(!img.src.startsWith('data:'));assert.match(img.srcset,/1600w/);assert.equal(img.loading,'lazy');
- assert.equal(retry.hidden,true);img.dispatchEvent(new window.Event('error'));assert.equal(retry.hidden,false);
+ assert.equal(retry.hidden,true);img.dispatchEvent(new window.Event('error'));assert.equal(retry.hidden,true);assert.match(img.src,/assets\/original.webp$/);img.dispatchEvent(new window.Event('error'));assert.equal(retry.hidden,false);
  retry.click();assert.equal(retry.hidden,true);assert.equal(img.hasAttribute('srcset'),false);assert.match(img.src,/sharp.webp\?retry=\d+/);
  img.dispatchEvent(new window.Event('load'));assert.equal(retry.hidden,true);
 });

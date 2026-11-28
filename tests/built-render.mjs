@@ -1,0 +1,39 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import vm from 'node:vm';
+import {parseHTML} from 'linkedom';
+import {webcrypto} from 'node:crypto';
+async function built(name){return parseHTML(await readFile(new URL('../dist/'+name,import.meta.url),'utf8'));}
+function start(window,name){
+ const observer=class{observe(){}unobserve(){}};
+ window.matchMedia=()=>({matches:true});
+ const ctx=vm.createContext({window,document:window.document,location:new URL('https://forouzanwork.ir/'+(name==='index.html'?'':name)),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout,clearTimeout,FormData,Blob});
+ for(const script of window.document.querySelectorAll('script:not([type])'))vm.runInContext(script.textContent,ctx);
+}
+for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
+ test(name+' displays work and contacts even when all scripts are unavailable',async()=>{
+  const {document}=await built(name);
+  assert.equal(document.querySelectorAll('#projects article').length,images);
+  assert.equal(document.querySelectorAll('#video-projects video').length,videos);
+  assert.equal(document.querySelectorAll('#contact-links a').length,4);
+  assert.equal(document.querySelectorAll('noscript').length,0);
+  assert.equal(document.querySelectorAll('#service-list article').length,6);
+  assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,true);
+  if(name==='index.html')assert.equal(document.querySelector('#more-projects a').getAttribute('href'),'work.html#work');
+ });
+ test(name+' enhances existing images and videos without replacing their requests',async()=>{
+  const {window,document}=await built(name);
+  const original=[...document.querySelectorAll('#projects img,#video-projects video')];
+  start(window,name);
+  assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,false);
+  for(const node of original)assert.equal(node.isConnected,true);
+  assert.equal(document.querySelectorAll('#projects article').length,images);
+  assert.equal(document.querySelectorAll('#video-projects video').length,videos);
+  if(name==='index.html'){
+   document.querySelector('#more-projects button').click();
+   assert.equal(document.querySelectorAll('#projects article').length,16);
+   for(const node of original)assert.equal(node.isConnected,true);
+  }
+ });
+}

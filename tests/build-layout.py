@@ -6,6 +6,15 @@ for name in ('index.html', 'admin.html'):
     fonts=page.index(b'<style id="local-fonts">')
     assert body < 48_000, (name, 'visible content delayed by a large head', body)
     assert body < fonts and page.index(b'<main') < fonts
-    assert b'data:font/woff2;base64,' not in page[:body]
+    assert b'data:font/woff2;base64,' not in page
+    assert b"url('assets/fonts/" in page
+    if name=='index.html':
+        assert len(page)<180_000, ('public HTML is too large',len(page))
+        assert b'data-prerendered="fa"' in page
+        assert b'<noscript>' not in page
     assert page.count(b'@font-face') == 5
     print(name, 'visible content begins after', body, 'bytes; local fonts load later')
+
+# Validate the actual packaged HTML, including the no-JS fallback and hydration.
+import subprocess
+subprocess.run(['node','--test','tests/built-render.mjs'],cwd=Path(__file__).resolve().parents[1],check=True)

@@ -12,15 +12,20 @@ const text = (fa,en) => lang === 'fa' ? fa : en;
 const localized = (item, key) => item[key + (lang === 'fa' ? 'Fa' : 'En')] || item[key + 'Fa'] || item[key + 'En'] || '';
 function safeUrl(value,allowImage=false){if(allowImage&&/^data:image\/(png|jpeg|webp);base64,/i.test(value))return value;try{const url=new URL(value,location.href);return ['http:','https:','blob:'].includes(url.protocol)?url.href:'';}catch{return '';}}
 const galleryPageSize = {image:8, video:3};
-const galleryVisible = {...galleryPageSize};
+const galleryVisible = location.pathname.endsWith('/work.html') ? {image:Number.MAX_SAFE_INTEGER,video:Number.MAX_SAFE_INTEGER} : {...galleryPageSize};
 function renderProjects() {
  for (const [kind, id, actionsId] of [['image','projects','more-projects'],['video','video-projects','more-videos']]) {
   const container=document.getElementById(id), actions=document.getElementById(actionsId);
-  container.querySelectorAll('.gallery-batch').forEach(batch=>galleryResize?.unobserve(batch));
-  container.replaceChildren(); actions.replaceChildren();
   const items=siteData.projects.filter(item=>(item.type==='video')===(kind==='video'));
   let shown=Math.min(galleryVisible[kind],items.length);
-  renderGallery(container,items.slice(0,shown),kind==='video');
+  const initialBatch=container.dataset.prerendered===lang ? container.querySelector('.gallery-batch') : null;
+  delete container.dataset.prerendered;
+  if(!initialBatch){
+   container.querySelectorAll('.gallery-batch').forEach(batch=>galleryResize?.unobserve(batch));
+   container.replaceChildren();
+  }
+  actions.replaceChildren();
+  renderGallery(container,items.slice(0,shown),kind==='video',initialBatch);
   const more=document.createElement('button');
   more.type='button'; more.className='button secondary'; more.setAttribute('aria-controls',id);
   function update(){
@@ -87,10 +92,11 @@ const galleryResize = 'ResizeObserver' in window ? new ResizeObserver(entries =>
 if (!galleryResize) window.addEventListener('resize', () => {
  document.querySelectorAll('.gallery-batch').forEach(arrangeImages);
 });
-function renderGallery(parent, items, isVideo) {
- const container=document.createElement('div');
+function renderGallery(parent, items, isVideo, existingBatch=null) {
+ const container=existingBatch || document.createElement('div');
  container.className='gallery-batch'; container.dataset.galleryType=isVideo?'video':'image';
- parent.append(container);
+ if(!existingBatch)parent.append(container);
+ const existingCards=new Map([...container.querySelectorAll('article')].map(card=>[card.dataset.projectId,card]));
  container.addEventListener('contextmenu',event=>event.preventDefault());
  container.addEventListener('dragstart',event=>event.preventDefault());
  if (!items.length) {
@@ -110,12 +116,14 @@ function renderGallery(parent, items, isVideo) {
  }
  const entries = [];
  items.forEach(item => {
-  const card = document.createElement('article');
+  const existing=existingCards.get(String(item.id));
+  const card = existing || document.createElement('article');
+  card.dataset.projectId=String(item.id);
   card.className = 'project-card ' + (isVideo ? 'video-card' : 'image-card');
   card.setAttribute('aria-label', localized(item, 'title'));
-  const cover = document.createElement('img');
-  cover.src = safeUrl(item.displayCover || item.cover, true);
-  if (Array.isArray(item.coverSources)) {
+  const cover = existing?.querySelector('img') || document.createElement('img');
+  if(!existing)cover.src = safeUrl(item.displayCover || item.cover, true);
+  if (!existing && Array.isArray(item.coverSources)) {
    cover.srcset = item.coverSources.filter(s => s.width > 0 && safeUrl(s.src, true)).map(s => safeUrl(s.src, true) + ' ' + s.width + 'w').join(', ');
    cover.sizes = '(max-width: 680px) calc(100vw - 40px), (max-width: 1180px) 80vw, 1116px';
   }
@@ -142,9 +150,8 @@ function renderGallery(parent, items, isVideo) {
   cue.setAttribute('aria-hidden', 'true');
   cue.textContent = isVideo ? '▷' : '+';
   if (isVideo) {
-   const video = document.createElement('video');
-   video.src = safeUrl(item.media, true);
-   video.poster = safeUrl(item.displayCover || item.cover, true);
+   const video = existing?.querySelector('video') || document.createElement('video');
+   if(!existing){video.src = safeUrl(item.media, true); video.poster = safeUrl(item.displayCover || item.cover, true);}
    video.controls = true; video.playsInline = true; video.preload = 'none';
    video.setAttribute('controlslist','nodownload');
    video.setAttribute('draggable','false');
@@ -157,7 +164,13 @@ function renderGallery(parent, items, isVideo) {
    const retry = document.createElement('button');
    retry.type = 'button'; retry.className = 'image-retry'; retry.hidden = true;
    retry.textContent = text('بارگذاری دوبارهٔ تصویر', 'Retry image');
-   cover.addEventListener('error', () => { retry.hidden = false; });
+   let usedOriginal=false;
+   cover.addEventListener('error', () => {
+    const original=safeUrl(item.cover,true);
+    if(!usedOriginal && original && original!==safeUrl(item.displayCover||item.cover,true)){
+     usedOriginal=true;cover.removeAttribute('srcset');cover.src=original;
+    }else retry.hidden = false;
+   });
    cover.addEventListener('load', () => { retry.hidden = true; });
    retry.addEventListener('click', () => {
     retry.hidden = true; cover.removeAttribute('srcset');
@@ -317,6 +330,7 @@ document.querySelectorAll('.ai-tool').forEach(button => {
 function renderContacts() {
  const container = document.querySelector('#contact-links');
  container.replaceChildren();
+ if(container.dataset.prerendered===lang){delete container.dataset.prerendered;return;}
  const contact = siteData.contact || {};
  const platforms = [
   { key: 'telegram', name: 'Telegram', detail: '@forouzan100', fa: 'گفت‌وگو در تلگرام', en: 'Message me on Telegram' },
@@ -380,3 +394,7 @@ if(new URLSearchParams(location.search).get('preview')==='1' && window.opener){
  window.addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==window.opener||event.data?.type!=='portfolio-preview')return;const value=event.data.content;if(!value||!Array.isArray(value.projects))return;siteData=value;render();});
  window.opener.postMessage({type:'portfolio-preview-ready'},location.origin);
 }
+
+// Enable submission only once the protected contact handler is attached.
+requestForm.querySelector('button[type=submit]').disabled=false;
+document.querySelector('#form-unavailable').hidden=true;

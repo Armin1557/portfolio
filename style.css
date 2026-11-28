@@ -93,3 +93,6 @@ main,.wrap,.hero-copy,.portrait-stage,.request-grid,.editor-grid,.skill-grid,.ai
 
 /* Additional batches mount only after a visitor asks for them. */
 .gallery-batch{display:flex;flex-direction:column;gap:var(--gallery-gap,20px);min-width:0;width:100%}.gallery-actions{display:flex;justify-content:center;margin-top:28px}.gallery-actions:has(button[hidden]){display:none}.gallery-actions button[hidden]{display:none}.gallery-batch img,.gallery-batch video{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}.gallery-batch img{pointer-events:none;-webkit-user-drag:none}
+
+/* The initial gallery is useful even if JavaScript never arrives. */
+.gallery-batch.fallback-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fallback-grid .project-card{width:100%;min-width:0}.fallback-grid .project-card[data-wide=true]{grid-column:1/-1}@media(max-width:680px){.gallery-batch.fallback-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
