@@ -14,6 +14,9 @@ def embed_font(match):
     encoded=base64.b64encode((root/path).read_bytes()).decode('ascii')
     return "url('data:font/woff2;base64,"+encoded+"')"
 css=re.sub(r"url\('([^']+\.woff2)'\)",embed_font,css)
+# Paint the page before downloading/parsing the embedded font payload.
+font_css=''.join(re.findall(r'@font-face\{[^}]+\}',css))
+css=re.sub(r'@font-face\{[^}]+\}','',css)
 app=(root/'app.js').read_text()
 assert '</script' not in app.lower()
 for name in ['index.html','admin.html']:
@@ -35,6 +38,7 @@ for name in ['index.html','admin.html']:
     # Critical styles and fonts arrive in the document, with no network waterfall.
     page=re.sub(r'<link rel="preload"[^>]*as="font"[^>]*>','',page)
     page=re.sub(r'<link rel="stylesheet" href="style\.css\?v=[a-f0-9]+">',lambda _: '<style>'+css+'</style>',page)
+    page=page.replace('</body>','<style id="local-fonts">'+font_css+'</style></body>')
     (out/name).write_text(page)
 (out/'deployment.json').write_text(json.dumps({'commit':commit}))
 print('Static assets ready in dist/')

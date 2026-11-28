@@ -65,7 +65,9 @@ jobs:
         with:
           python-version: '3.12'
       - run: python3 -m pip install 'Pillow==13.0.0'
-      - run: python3 scripts/build.py
+      - run: |
+          python3 scripts/build.py
+          python3 tests/build-layout.py
         env:
           PORTFOLIO_PUBLIC_HOST: github-pages
       - uses: actions/configure-pages@v5
