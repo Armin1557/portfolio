@@ -2,25 +2,19 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import {readFile} from 'node:fs/promises';
+import {webcrypto} from 'node:crypto';
+import {parseHTML} from 'linkedom';
 const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
-const fn=source.slice(source.indexOf('function createImageLoader('),source.indexOf('const loadDisplayImage='));
-function setup(){
- const requests=[],timers=new Map();let id=0;
- const load=vm.runInNewContext(fn+';createImageLoader',{
-  setTimeout:fn=>{timers.set(++id,fn);return id;},clearTimeout:id=>timers.delete(id)
- })(()=>{const image={removeAttribute(){this.aborted=true;}};requests.push(image);return image;});
- return {load,requests,timers};
-}
-test('limits downloads, keeps previews on error and timeout, and only upgrades on success',()=>{
- const {load,requests,timers}=setup();const targets=Array.from({length:5},()=>({src:'embedded-preview',isConnected:true}));
- targets.forEach((target,i)=>load(target,'full-'+i));assert.equal(requests.length,2);
- requests[0].onerror();assert.equal(targets[0].src,'embedded-preview');assert.equal(requests.length,3);
- requests[1].onload();assert.equal(targets[1].src,'full-1');assert.equal(requests.length,4);
- [...timers.values()][0]();assert.equal(targets[2].src,'embedded-preview');assert.equal(requests[2].aborted,true);assert.equal(requests.length,5);
- targets[3].isConnected=false;requests[3].onload();assert.equal(targets[3].src,'embedded-preview');
- requests[4].onload();assert.equal(targets[4].src,'full-4');assert.equal(timers.size,0);
-});
-test('does not start queued downloads for galleries removed by a language change',()=>{
- const {load,requests}=setup();const targets=Array.from({length:3},()=>({src:'preview',isConnected:true}));
- targets.forEach(t=>load(t,'full'));targets[2].isConnected=false;requests[0].onload();assert.equal(requests.length,2);
+const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
+test('full-quality responsive covers survive slow connections and can be retried after errors',()=>{
+ const {window}=parseHTML(html);const {document}=window;
+ const observer=class{observe(){}unobserve(){}};
+ window.__portfolioData={projects:[{id:'one',type:'image',titleFa:'پوستر',width:1600,height:900,cover:'assets/original.webp',previewCover:'data:image/webp;base64,UklGRg==',displayCover:'assets/sharp.webp',coverSources:[{src:'assets/small.webp',width:640},{src:'assets/sharp.webp',width:1600}]}],contact:{}};
+ window.matchMedia=()=>({matches:true});
+ vm.runInNewContext(source,{window,document,location:new URL('https://forouzanwork.ir/'),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout,clearTimeout,FormData,Blob});
+ const img=document.querySelector('#projects img');const retry=document.querySelector('.image-retry');
+ assert.match(img.src,/assets\/sharp.webp$/);assert.ok(!img.src.startsWith('data:'));assert.match(img.srcset,/1600w/);assert.equal(img.loading,'lazy');
+ assert.equal(retry.hidden,true);img.dispatchEvent(new window.Event('error'));assert.equal(retry.hidden,false);
+ retry.click();assert.equal(retry.hidden,true);assert.equal(img.hasAttribute('srcset'),false);assert.match(img.src,/sharp.webp\?retry=\d+/);
+ img.dispatchEvent(new window.Event('load'));assert.equal(retry.hidden,true);
 });

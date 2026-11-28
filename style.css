@@ -87,3 +87,6 @@ main,.wrap,.hero-copy,.portrait-stage,.request-grid,.editor-grid,.skill-grid,.ai
 .image-gallery .project-card,.video-gallery .project-card{cursor:default}
 .image-gallery .project-card:hover,.video-gallery .project-card:hover{transform:none;box-shadow:none}
 .video-gallery .project-card video{display:block;width:100%;height:100%;object-fit:contain;aspect-ratio:var(--image-ratio);background:#10151e;border-radius:inherit}
+
+/* Keep failed image requests recoverable without retaining a blurry thumbnail. */
+.image-retry{position:absolute;inset:auto 12px 12px;margin:auto;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:inherit;font-size:14px}.image-retry[hidden]{display:none}.image-gallery img{color:var(--muted);font-size:14px}.social-icon img{object-fit:contain}

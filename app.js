@@ -69,31 +69,6 @@ if (!galleryResize) window.addEventListener('resize', () => {
  arrangeImages(document.querySelector('#projects'));
  arrangeImages(document.querySelector('#video-projects'));
 });
-// Keep the embedded preview visible until a full image has actually loaded.
-function createImageLoader(makeImage, maxActive=2, timeoutMs=15000) {
- const queue=[];let active=0;
- function pump(){
-  while(active<maxActive&&queue.length){
-   const {target,url}=queue.shift();if(!target.isConnected)continue;
-   active++;const candidate=makeImage();let settled=false;
-   const finish=success=>{if(settled)return;settled=true;clearTimeout(timer);candidate.onload=candidate.onerror=null;if(success&&target.isConnected)target.src=url;else candidate.removeAttribute('src');active--;pump();};
-   const timer=setTimeout(()=>finish(false),timeoutMs);
-   candidate.onload=()=>finish(true);candidate.onerror=()=>finish(false);
-   candidate.decoding='async';candidate.fetchPriority='low';candidate.src=url;
-  }
- }
- return (target,url)=>{queue.push({target,url});pump();};
-}
-const loadDisplayImage=createImageLoader(()=>new Image());
-const displayImages=new WeakMap();
-const displayObserver='IntersectionObserver' in window?new IntersectionObserver(entries=>{
- for(const entry of entries)if(entry.isIntersecting){displayObserver.unobserve(entry.target);loadDisplayImage(entry.target,displayImages.get(entry.target));}
-},{rootMargin:'300px'}):null;
-function improveCover(cover,url){
- if(!url)return;
- if(displayObserver){displayImages.set(cover,url);displayObserver.observe(cover);}
- else requestAnimationFrame(()=>loadDisplayImage(cover,url));
-}
 function renderGallery(container, items, isVideo) {
  container.replaceChildren();
  galleryEntries.delete(container);
@@ -118,10 +93,13 @@ function renderGallery(container, items, isVideo) {
   card.className = 'project-card ' + (isVideo ? 'video-card' : 'image-card');
   card.setAttribute('aria-label', localized(item, 'title'));
   const cover = document.createElement('img');
-  const preview=/^data:image\/webp;base64,/.test(item.previewCover||'')?item.previewCover:'';
-  cover.src = preview || safeUrl(item.cover, true);
-  cover.alt = '';
-  cover.loading = preview ? 'eager' : 'lazy';
+  cover.src = safeUrl(item.displayCover || item.cover, true);
+  if (Array.isArray(item.coverSources)) {
+   cover.srcset = item.coverSources.filter(s => s.width > 0 && safeUrl(s.src, true)).map(s => safeUrl(s.src, true) + ' ' + s.width + 'w').join(', ');
+   cover.sizes = '(max-width: 680px) calc(100vw - 40px), (max-width: 1180px) 80vw, 1116px';
+  }
+  cover.alt = localized(item, 'title');
+  cover.loading = 'lazy';
   cover.decoding = 'async';
   const ratio = Number(item.width) > 0 && Number(item.height) > 0 ? item.width / item.height : 1;
   const entry = {card, ratio};
@@ -143,13 +121,25 @@ function renderGallery(container, items, isVideo) {
   if (isVideo) {
    const video = document.createElement('video');
    video.src = safeUrl(item.media, true);
-   video.poster = preview || safeUrl(item.cover, true);
+   video.poster = safeUrl(item.displayCover || item.cover, true);
    video.controls = true; video.playsInline = true; video.preload = 'none';
    video.setAttribute('aria-label', localized(item, 'title'));
    card.append(video);
   } else { card.append(cover); }
   container.append(card);
-  if(preview&&!isVideo)improveCover(cover,safeUrl(item.displayCover||item.cover,true));
+  if (!isVideo) {
+   const retry = document.createElement('button');
+   retry.type = 'button'; retry.className = 'image-retry'; retry.hidden = true;
+   retry.textContent = text('بارگذاری دوبارهٔ تصویر', 'Retry image');
+   cover.addEventListener('error', () => { retry.hidden = false; });
+   cover.addEventListener('load', () => { retry.hidden = true; });
+   retry.addEventListener('click', () => {
+    retry.hidden = true; cover.removeAttribute('srcset');
+    const url = new URL(item.displayCover || item.cover, location.href);
+    url.searchParams.set('retry', Date.now()); cover.src = url.href;
+   });
+   card.append(retry);
+  }
  });
  galleryEntries.set(container, entries);
  arrangeImages(container);
@@ -317,7 +307,7 @@ function renderContacts() {
   card.target = '_blank';
   card.rel = 'noopener noreferrer';
   const icon = document.createElement('img');
-  const iconPath = 'assets/social/' + platform.key + '.svg';
+  const iconPath = 'assets/social/' + platform.key + '.webp';
   icon.src = window.__assetMap?.[iconPath] || iconPath;
   icon.alt = '';
   icon.width = 25;

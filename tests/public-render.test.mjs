@@ -33,7 +33,7 @@ test('the entire public script builds every project and all four social links',(
 test('embedded image previews and a language change keep the full page working',()=>{
  const data=structuredClone(content);data.projects.forEach(p=>{p.previewCover='data:image/webp;base64,UklGRg==';p.displayCover=p.cover;});
  const {document,window}=page(data);assertContent(document);
- assert.match(document.querySelector('#projects img').getAttribute('src'),/^data:image\/webp;base64,/);
+ assert.ok(!document.querySelector('#projects img').getAttribute('src').startsWith('data:'));
  document.querySelector('#language').dispatchEvent(new window.Event('click'));assertContent(document);
  assert.equal(document.documentElement.lang,'en');
 });
