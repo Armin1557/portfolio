@@ -128,7 +128,10 @@ function renderGallery(parent, items, isVideo, existingBatch=null) {
    cover.sizes = '(max-width: 680px) calc(100vw - 40px), (max-width: 1180px) 80vw, 1116px';
   }
   cover.alt = localized(item, 'title');
-  cover.loading = 'lazy';
+  // The gallery already limits the number of cards. Start their image requests
+  // explicitly: native lazy loading can stall when hydration moves existing cards.
+  cover.loading = 'eager';
+  cover.setAttribute('fetchpriority','low');
   cover.draggable = false;
   cover.setAttribute('draggable','false');
   cover.decoding = 'async';

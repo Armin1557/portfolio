@@ -29,6 +29,7 @@ for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
   start(window,name);
   assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,false);
   for(const node of original)assert.equal(node.isConnected,true);
+  for(const image of document.querySelectorAll('#projects img'))assert.equal(image.loading,'eager');
   assert.equal(document.querySelectorAll('#contact-links a').length,4);
   for(const node of contacts)assert.equal(node.isConnected,true);
   assert.equal(document.querySelectorAll('#projects article').length,images);
