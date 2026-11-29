@@ -21,6 +21,7 @@ function renderProjects() {
   const initialBatch=container.dataset.prerendered===lang ? container.querySelector('.gallery-batch') : null;
   delete container.dataset.prerendered;
   if(!initialBatch){
+   container.querySelectorAll('video').forEach(video=>{video.pause?.();videoPlayback.get(video)?.reset();});
    container.querySelectorAll('.gallery-batch').forEach(batch=>galleryResize?.unobserve(batch));
    container.replaceChildren();
   }
@@ -43,6 +44,53 @@ function renderProjects() {
 }
 const galleryEntries = new WeakMap();
 const galleryModes = new WeakMap();
+const videoPlayback = new WeakMap();
+let activePortfolioVideo = null;
+function setupVideoPlayback(video, card) {
+ if(videoPlayback.has(video))return;
+ const notice=document.createElement('div');
+ notice.className='video-notice';notice.hidden=true;
+ notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.setAttribute('aria-atomic','true');
+ const message=document.createElement('span');
+ const close=document.createElement('button');close.type='button';close.textContent='×';
+ close.setAttribute('aria-label',text('بستن اعلان','Dismiss notification'));
+ notice.append(message,close);card.append(notice);
+ let timer=null,lastTime=video.currentTime||0,dismissed=false;
+ function clearTimer(){if(timer!==null)clearTimeout(timer);timer=null;}
+ function hide(){notice.hidden=true;}
+ function reset(){clearTimer();hide();dismissed=false;}
+ function show(){
+  if(dismissed)return;
+  message.textContent=text('پخش ویدئو دچار وقفه شده است. اگر ادامه پیدا نکرد، با VPN دوباره امتحان کنید.','Video playback has been interrupted. If it does not resume, try using a VPN.');
+  notice.hidden=false;
+ }
+ function watch(){
+  if(timer!==null||video.paused||video.ended)return;
+  timer=setTimeout(()=>{
+   timer=null;
+   if(!video.isConnected||video.paused||video.ended)return;
+   if(Math.abs(video.currentTime-lastTime)>.05){lastTime=video.currentTime;hide();watch();}
+   else show();
+  },8000);
+ }
+ function progress(){
+  if(Math.abs(video.currentTime-lastTime)>.05){lastTime=video.currentTime;reset();}
+  watch();
+ }
+ video.addEventListener('play',()=>{
+  if(activePortfolioVideo&&activePortfolioVideo!==video){activePortfolioVideo.pause?.();videoPlayback.get(activePortfolioVideo)?.reset();}
+  document.querySelectorAll('#video-projects video').forEach(other=>{if(other!==video&&!other.paused){other.pause?.();videoPlayback.get(other)?.reset();}});
+  activePortfolioVideo=video;reset();lastTime=video.currentTime||0;watch();
+ });
+ video.addEventListener('playing',()=>{reset();lastTime=video.currentTime||0;watch();});
+ video.addEventListener('timeupdate',progress);
+ video.addEventListener('seeked',()=>{reset();lastTime=video.currentTime||0;watch();});
+ for(const event of ['waiting','stalled'])video.addEventListener(event,watch);
+ for(const event of ['pause','ended','emptied'])video.addEventListener(event,reset);
+ video.addEventListener('error',()=>{clearTimer();show();});
+ close.addEventListener('click',()=>{dismissed=true;hide();});
+ videoPlayback.set(video,{reset});
+}
 function galleryMode(width) {
  return width < 440 ? 'phone' : width < 680 ? 'small' : width < 980 ? 'tablet' : 'desktop';
 }
@@ -170,6 +218,7 @@ function renderGallery(parent, items, isVideo, existingBatch=null) {
    video.addEventListener('contextmenu',event=>event.preventDefault());
    video.setAttribute('aria-label', localized(item, 'title'));
    card.append(video);
+   setupVideoPlayback(video,card);
   } else { card.append(cover); }
   container.append(card);
   if (!isVideo) {
