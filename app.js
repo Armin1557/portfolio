@@ -21,7 +21,7 @@ function renderProjects() {
   const initialBatch=container.dataset.prerendered===lang ? container.querySelector('.gallery-batch') : null;
   delete container.dataset.prerendered;
   if(!initialBatch){
-   container.querySelectorAll('video').forEach(video=>{video.pause?.();videoPlayback.get(video)?.reset();});
+   container.querySelectorAll('video').forEach(video=>{video.pause?.();videoPlayback.get(video)?.dispose();});
    container.querySelectorAll('.gallery-batch').forEach(batch=>galleryResize?.unobserve(batch));
    container.replaceChildren();
   }
@@ -46,18 +46,33 @@ const galleryEntries = new WeakMap();
 const galleryModes = new WeakMap();
 const videoPlayback = new WeakMap();
 let activePortfolioVideo = null;
+let videoNoticeSequence=0;
 function setupVideoPlayback(video, card) {
  if(videoPlayback.has(video))return;
+ let host=document.getElementById('playback-notices');
+ if(!host){host=document.createElement('div');host.id='playback-notices';document.body.append(host);}
  const notice=document.createElement('div');
- notice.className='video-notice';notice.hidden=true;
+ notice.className='video-notice';notice.hidden=true;notice.id='playback-notice-'+(++videoNoticeSequence);
+ video.dataset.noticeId=notice.id;
  notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.setAttribute('aria-atomic','true');
  const head=document.createElement('div');head.className='video-notice-head';
  const icon=document.createElement('span');icon.className='video-notice-icon';icon.setAttribute('aria-hidden','true');
+ icon.innerHTML='<svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M16 3 26 7v8c0 7-10 13-10 13S6 22 6 15V7l10-4Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="11" y="13" width="10" height="8" rx="2" stroke="currentColor" stroke-width="1.8"/><path d="M13 13v-2a3 3 0 0 1 6 0v2" stroke="currentColor" stroke-width="1.8"/></svg><span>VPN</span>';
  const title=document.createElement('strong');
  const message=document.createElement('p');
  const close=document.createElement('button');close.type='button';close.textContent='×';
  close.setAttribute('aria-label',text('بستن اعلان','Dismiss notification'));
- head.append(icon,title,close);notice.append(head,message);card.append(notice);
+ head.append(icon,title,close);notice.append(head,message);host.append(notice);
+ const start=card.querySelector('.video-start')||document.createElement('button');
+ start.className='video-start';
+ if(start.tagName==='BUTTON')start.type='button';
+ start.setAttribute('role','button');
+ start.setAttribute('aria-label',text('پخش ویدئو: ','Play video: ')+(video.getAttribute('aria-label')||''));
+ start.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg>';
+ card.append(start);
+ function poster(){video.controls=false;video.removeAttribute('controls');start.hidden=false;}
+ function player(){video.controls=true;video.setAttribute('controls','');start.hidden=true;}
+ poster();
  let timer=null,exitTimer=null,lastTime=video.currentTime||0,dismissed=false;
  function clearTimer(){if(timer!==null)clearTimeout(timer);timer=null;}
  function hide(){
@@ -73,7 +88,7 @@ function setupVideoPlayback(video, card) {
  }
  function reset(){clearTimer();hide();dismissed=false;}
  function show(){
-  if(dismissed)return;
+  if(dismissed||activePortfolioVideo!==video)return;
   if(exitTimer!==null)clearTimeout(exitTimer);
   exitTimer=null;
   title.textContent=text('مکث، وسط داستان…','A pause in the story…');
@@ -97,19 +112,31 @@ function setupVideoPlayback(video, card) {
   if(Math.abs(video.currentTime-lastTime)>.05){lastTime=video.currentTime;reset();}
   watch();
  }
- video.addEventListener('play',()=>{
+ function activate(){
   if(activePortfolioVideo&&activePortfolioVideo!==video){activePortfolioVideo.pause?.();videoPlayback.get(activePortfolioVideo)?.reset();}
   document.querySelectorAll('#video-projects video').forEach(other=>{if(other!==video&&!other.paused){other.pause?.();videoPlayback.get(other)?.reset();}});
-  activePortfolioVideo=video;reset();lastTime=video.currentTime||0;watch();
+  activePortfolioVideo=video;reset();lastTime=video.currentTime||0;player();watch();
+ }
+ start.addEventListener('click',event=>{
+  event.preventDefault();activate();
+  try{
+   if(video.error)video.load?.();
+   const playback=video.play();
+   playback?.catch(()=>{if(activePortfolioVideo===video){clearTimer();poster();show();}});
+  }catch{clearTimer();poster();show();}
  });
+ if(start.tagName==='A')start.addEventListener('keydown',event=>{if(event.key===' '){event.preventDefault();start.click();}});
+ video.addEventListener('play',activate);
  video.addEventListener('playing',()=>{reset();lastTime=video.currentTime||0;watch();});
  video.addEventListener('timeupdate',progress);
  video.addEventListener('seeked',()=>{reset();lastTime=video.currentTime||0;watch();});
  for(const event of ['waiting','stalled'])video.addEventListener(event,watch);
- for(const event of ['pause','ended','emptied'])video.addEventListener(event,reset);
- video.addEventListener('error',()=>{clearTimer();show();});
+ for(const event of ['pause','emptied'])video.addEventListener(event,reset);
+ video.addEventListener('ended',()=>{reset();poster();});
+ video.addEventListener('error',()=>{clearTimer();poster();show();});
  close.addEventListener('click',()=>{dismissed=true;hide();});
- videoPlayback.set(video,{reset});
+ function dispose(){clearTimer();if(exitTimer!==null)clearTimeout(exitTimer);notice.remove();if(activePortfolioVideo===video)activePortfolioVideo=null;}
+ videoPlayback.set(video,{reset,dispose});
 }
 function galleryMode(width) {
  return width < 440 ? 'phone' : width < 680 ? 'small' : width < 980 ? 'tablet' : 'desktop';
@@ -232,7 +259,7 @@ function renderGallery(parent, items, isVideo, existingBatch=null) {
   if (isVideo) {
    const video = existing?.querySelector('video') || document.createElement('video');
    if(!existing){video.src = safeUrl(item.media, true); video.poster = safeUrl(item.displayCover || item.cover, true);}
-   video.controls = true; video.playsInline = true; video.preload = 'none';
+   video.playsInline = true; video.preload = 'none';
    video.setAttribute('controlslist','nodownload');
    video.setAttribute('draggable','false');
    video.addEventListener('contextmenu',event=>event.preventDefault());

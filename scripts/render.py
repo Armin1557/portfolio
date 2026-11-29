@@ -8,7 +8,8 @@ def gallery(items):
         src=html.escape(item.get('displayCover') or item.get('cover',''),quote=True)
         width=item.get('width',1);height=item.get('height',1);ratio=width/height
         if item.get('type')=='video':
-            media='<video src="'+html.escape(item.get('media',''),quote=True)+'" poster="'+src+'" controls controlslist="nodownload" draggable="false" playsinline preload="none" aria-label="'+title+'"></video>'
+            url=html.escape(item.get('media',''),quote=True)
+            media='<video src="'+url+'" poster="'+src+'" controlslist="nodownload" draggable="false" playsinline preload="none" aria-label="'+title+'"></video><a class="video-start" href="'+url+'" role="button" aria-label="پخش ویدئو: '+title+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7Z" fill="currentColor"/></svg></a>'
         else:
             sources=', '.join(html.escape(v['src'],quote=True)+' '+str(v['width'])+'w' for v in item.get('coverSources',[]))
             sizes='(max-width:1180px) calc(100vw - 40px), 1116px' if ratio>1.3 else '(max-width:680px) calc((100vw - 52px) / 2), (max-width:1180px) calc((100vw - 80px) / 3), 360px'

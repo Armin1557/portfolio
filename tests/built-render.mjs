@@ -18,6 +18,8 @@ for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
   assert.equal(document.querySelectorAll('#projects article').length,images);
   assert.match(document.querySelector('#projects img').getAttribute('sizes'),/360px$/);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
+  assert.equal(document.querySelectorAll('#video-projects .video-start').length,videos);
+  for(const video of document.querySelectorAll('#video-projects video'))assert.equal(video.hasAttribute('controls'),false);
   assert.equal(document.querySelectorAll('#contact-links a').length,4);
   assert.equal(document.querySelectorAll('noscript').length,0);
   assert.equal(document.querySelectorAll('#service-list article').length,6);

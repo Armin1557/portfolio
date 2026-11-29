@@ -17,12 +17,12 @@ function page({reducedMotion=true}={}){
  vm.runInNewContext(source,{window,document,location:new URL('https://forouzanwork.ir/'),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout:later,clearTimeout:key=>timers.delete(key),FormData,Blob});
  function media(video){
   video.paused=true;video.ended=false;video.currentTime=0;
-  video.play=()=>{video.paused=false;video.dispatchEvent(new window.Event('play'));};
+  video.play=()=>{video.paused=false;video.ended=false;video.dispatchEvent(new window.Event('play'));};
   video.pause=()=>{video.paused=true;video.dispatchEvent(new window.Event('pause'));};
   return video;
  }
  const emit=(video,event)=>video.dispatchEvent(new window.Event(event));
- const notice=video=>video.closest('article').querySelector('.video-notice');
+ const notice=video=>document.getElementById(video.dataset.noticeId);
  return {window,document,advance,media,emit,notice};
 }
 test('playing another video pauses its predecessor, including videos added by load more',()=>{
@@ -41,6 +41,9 @@ test('failure to start shows a dismissible accessible hint after eight seconds',
  // Repeated buffering events must not postpone the notification indefinitely.
  emit(video,'waiting');emit(video,'stalled');advance(1);
  const toast=notice(video);assert.equal(toast.hidden,false);assert.match(toast.textContent,/VPN/);
+ assert.equal(document.getElementById('playback-notices').contains(toast),true);
+ assert.equal(video.closest('article').contains(toast),false);
+ assert.ok(toast.querySelector('.video-notice-icon svg'));
  assert.equal(toast.getAttribute('role'),'status');assert.equal(toast.getAttribute('aria-live'),'polite');
  toast.querySelector('button').click();assert.equal(toast.hidden,true);
  emit(video,'waiting');advance(8000);assert.equal(toast.hidden,true);
@@ -56,9 +59,26 @@ test('a video that stalls after making progress warns, recovers, and stays quiet
 test('media errors warn immediately, resuming hides the hint, and language changes pause removed players',()=>{
  const {document,media,notice,emit,advance}=page();const video=media(document.querySelector('video'));video.play();
  emit(video,'error');assert.equal(notice(video).hidden,false);emit(video,'playing');assert.equal(notice(video).hidden,true);
- document.querySelector('#language').click();assert.equal(video.paused,true);advance(20000);
+ const oldNotice=notice(video);
+ document.querySelector('#language').click();assert.equal(video.paused,true);assert.equal(oldNotice.isConnected,false);advance(20000);
+ assert.equal(document.querySelectorAll('#playback-notices .video-notice').length,document.querySelectorAll('video').length);
  const english=media(document.querySelector('video'));english.play();emit(english,'error');
  assert.match(notice(english).textContent,/A pause in the story/);assert.match(notice(english).textContent,/VPN/);
+});
+test('poster play button reveals controls only on activation and restores the poster affordance after ending',()=>{
+ const {document,media,emit}=page();const video=media(document.querySelector('video'));
+ const start=video.closest('article').querySelector('.video-start');
+ assert.equal(video.controls,false);assert.equal(video.hasAttribute('controls'),false);assert.equal(start.hidden,false);
+ start.click();assert.equal(video.paused,false);assert.equal(video.controls,true);assert.equal(start.hidden,true);
+ video.pause();assert.equal(video.controls,true);
+ video.ended=true;emit(video,'ended');assert.equal(start.hidden,false);assert.equal(video.controls,false);
+});
+test('a rejected poster play attempt offers retry and a global hint without leaving controls visible',async()=>{
+ const {document,media,notice}=page();const video=media(document.querySelector('video'));
+ video.play=()=>Promise.reject(new Error('network unavailable'));
+ video.closest('article').querySelector('.video-start').click();await Promise.resolve();
+ assert.equal(video.controls,false);assert.equal(video.closest('article').querySelector('.video-start').hidden,false);
+ assert.equal(notice(video).hidden,false);assert.match(notice(video).textContent,/VPN/);
 });
 test('animated notifications finish their exit and can reopen safely while leaving',()=>{
  const {document,media,notice,emit,advance}=page({reducedMotion:false});
