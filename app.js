@@ -51,18 +51,38 @@ function setupVideoPlayback(video, card) {
  const notice=document.createElement('div');
  notice.className='video-notice';notice.hidden=true;
  notice.setAttribute('role','status');notice.setAttribute('aria-live','polite');notice.setAttribute('aria-atomic','true');
- const message=document.createElement('span');
+ const head=document.createElement('div');head.className='video-notice-head';
+ const icon=document.createElement('span');icon.className='video-notice-icon';icon.setAttribute('aria-hidden','true');
+ const title=document.createElement('strong');
+ const message=document.createElement('p');
  const close=document.createElement('button');close.type='button';close.textContent='×';
  close.setAttribute('aria-label',text('بستن اعلان','Dismiss notification'));
- notice.append(message,close);card.append(notice);
- let timer=null,lastTime=video.currentTime||0,dismissed=false;
+ head.append(icon,title,close);notice.append(head,message);card.append(notice);
+ let timer=null,exitTimer=null,lastTime=video.currentTime||0,dismissed=false;
  function clearTimer(){if(timer!==null)clearTimeout(timer);timer=null;}
- function hide(){notice.hidden=true;}
+ function hide(){
+  if(notice.hidden)return;
+  notice.classList.remove('is-visible');
+  if(prefersReducedMotion()||!notice.isConnected){
+   if(exitTimer!==null)clearTimeout(exitTimer);
+   exitTimer=null;notice.hidden=true;notice.classList.remove('is-leaving');return;
+  }
+  if(exitTimer!==null)return;
+  notice.classList.add('is-leaving');
+  exitTimer=setTimeout(()=>{notice.hidden=true;notice.classList.remove('is-leaving');exitTimer=null;},180);
+ }
  function reset(){clearTimer();hide();dismissed=false;}
  function show(){
   if(dismissed)return;
-  message.textContent=text('پخش ویدئو دچار وقفه شده است. اگر ادامه پیدا نکرد، با VPN دوباره امتحان کنید.','Video playback has been interrupted. If it does not resume, try using a VPN.');
-  notice.hidden=false;
+  if(exitTimer!==null)clearTimeout(exitTimer);
+  exitTimer=null;
+  title.textContent=text('مکث، وسط داستان…','A pause in the story…');
+  message.textContent=text('اگه ویدئو جلو نمی‌ره، با VPN دوباره امتحانش کن.','If playback is stuck, try a VPN to keep watching.');
+  const wasHidden=notice.hidden;
+  notice.classList.remove('is-leaving');notice.hidden=false;
+  // Establish the entrance state once; CSS can then reverse a closing transition smoothly.
+  if(wasHidden)notice.getBoundingClientRect?.();
+  notice.classList.add('is-visible');
  }
  function watch(){
   if(timer!==null||video.paused||video.ended)return;

@@ -30,7 +30,7 @@ for name in ['index.html','work.html','admin.html']:
         from render import gallery, contacts, services
         asset_map={'assets/social/'+key+'.webp':inline_image('assets/social/'+key+'.webp') for key in ('telegram','whatsapp','linkedin','instagram')}
         # A small embedded logo avoids another potentially stalled CDN request.
-        page=page.replace('src="assets/brand/shadow-520.webp"','src="'+inline_image('assets/brand/shadow-520.webp')+'"')
+        page=page.replace('src="assets/brand/shadow-studio.webp"','src="'+inline_image('assets/brand/shadow-studio.webp')+'"')
         full_page=page
         for key,is_video,limit,actions in [('projects',False,8,'more-projects'),('video-projects',True,3,'more-videos')]:
             items=[p for p in content.get('projects',[]) if (p.get('type')=='video')==is_video]

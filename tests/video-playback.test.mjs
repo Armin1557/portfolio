@@ -7,13 +7,13 @@ import {parseHTML} from 'linkedom';
 const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
 const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const content=JSON.parse(await readFile(new URL('../content.json',import.meta.url),'utf8'));
-function page(){
+function page({reducedMotion=true}={}){
  const {window,document}=parseHTML(html);
  let now=0,id=0;const timers=new Map();
  function later(fn,delay){const key=++id;timers.set(key,{at:now+delay,fn});return key;}
  function advance(ms){const end=now+ms;for(;;){const next=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!next||next[1].at>end)break;now=next[1].at;timers.delete(next[0]);next[1].fn();}now=end;}
  const observer=class{observe(){}unobserve(){}};
- window.__portfolioData=structuredClone(content);window.matchMedia=()=>({matches:true});
+ window.__portfolioData=structuredClone(content);window.matchMedia=()=>({matches:reducedMotion});
  vm.runInNewContext(source,{window,document,location:new URL('https://forouzanwork.ir/'),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout:later,clearTimeout:key=>timers.delete(key),FormData,Blob});
  function media(video){
   video.paused=true;video.ended=false;video.currentTime=0;
@@ -58,5 +58,15 @@ test('media errors warn immediately, resuming hides the hint, and language chang
  emit(video,'error');assert.equal(notice(video).hidden,false);emit(video,'playing');assert.equal(notice(video).hidden,true);
  document.querySelector('#language').click();assert.equal(video.paused,true);advance(20000);
  const english=media(document.querySelector('video'));english.play();emit(english,'error');
- assert.match(notice(english).textContent,/Video playback/);assert.match(notice(english).textContent,/VPN/);
+ assert.match(notice(english).textContent,/A pause in the story/);assert.match(notice(english).textContent,/VPN/);
+});
+test('animated notifications finish their exit and can reopen safely while leaving',()=>{
+ const {document,media,notice,emit,advance}=page({reducedMotion:false});
+ const video=media(document.querySelector('video'));video.play();advance(8000);
+ const toast=notice(video);assert.equal(toast.hidden,false);assert.equal(toast.classList.contains('is-visible'),true);
+ emit(video,'playing');assert.equal(toast.hidden,false);assert.equal(toast.classList.contains('is-leaving'),true);
+ advance(179);assert.equal(toast.hidden,false);advance(1);assert.equal(toast.hidden,true);
+ emit(video,'error');assert.equal(toast.hidden,false);emit(video,'playing');advance(100);
+ emit(video,'error');advance(200);assert.equal(toast.hidden,false);assert.equal(toast.classList.contains('is-visible'),true);
+ toast.querySelector('button').click();advance(180);assert.equal(toast.hidden,true);
 });
