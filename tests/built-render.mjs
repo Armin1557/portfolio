@@ -25,9 +25,12 @@ for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
  test(name+' enhances existing images and videos without replacing their requests',async()=>{
   const {window,document}=await built(name);
   const original=[...document.querySelectorAll('#projects img,#video-projects video')];
+  const contacts=[...document.querySelectorAll('#contact-links a')];
   start(window,name);
   assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,false);
   for(const node of original)assert.equal(node.isConnected,true);
+  assert.equal(document.querySelectorAll('#contact-links a').length,4);
+  for(const node of contacts)assert.equal(node.isConnected,true);
   assert.equal(document.querySelectorAll('#projects article').length,images);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
   if(name==='index.html'){
@@ -35,5 +38,7 @@ for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
    assert.equal(document.querySelectorAll('#projects article').length,16);
    for(const node of original)assert.equal(node.isConnected,true);
   }
+  document.querySelector('#language').click();
+  assert.equal(document.querySelectorAll('#contact-links a').length,4);
  });
 }

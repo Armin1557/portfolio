@@ -329,8 +329,8 @@ document.querySelectorAll('.ai-tool').forEach(button => {
 
 function renderContacts() {
  const container = document.querySelector('#contact-links');
- container.replaceChildren();
  if(container.dataset.prerendered===lang){delete container.dataset.prerendered;return;}
+ container.replaceChildren();
  const contact = siteData.contact || {};
  const platforms = [
   { key: 'telegram', name: 'Telegram', detail: '@forouzan100', fa: 'گفت‌وگو در تلگرام', en: 'Message me on Telegram' },
