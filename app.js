@@ -46,6 +46,13 @@ const galleryModes = new WeakMap();
 function galleryMode(width) {
  return width < 440 ? 'phone' : width < 680 ? 'small' : width < 980 ? 'tablet' : 'desktop';
 }
+function updateImageSizes(container) {
+ for (const {card} of galleryEntries.get(container) || []) {
+  const image=card.querySelector('img');
+  const width=card.getBoundingClientRect?.().width;
+  if(image && width>0)image.sizes=Math.ceil(width)+'px';
+ }
+}
 function arrangeImages(container) {
  const entries = galleryEntries.get(container);
  if (!entries?.length) return;
@@ -83,10 +90,12 @@ function arrangeImages(container) {
   }
  });
  container.replaceChildren(fragment);
+ updateImageSizes(container);
 }
 const galleryResize = 'ResizeObserver' in window ? new ResizeObserver(entries => {
  for (const entry of entries) {
   if (galleryModes.get(entry.target) !== galleryMode(entry.contentRect.width)) arrangeImages(entry.target);
+  else updateImageSizes(entry.target);
  }
 }) : null;
 if (!galleryResize) window.addEventListener('resize', () => {

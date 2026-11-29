@@ -11,7 +11,8 @@ def gallery(items):
             media='<video src="'+html.escape(item.get('media',''),quote=True)+'" poster="'+src+'" controls controlslist="nodownload" draggable="false" playsinline preload="none" aria-label="'+title+'"></video>'
         else:
             sources=', '.join(html.escape(v['src'],quote=True)+' '+str(v['width'])+'w' for v in item.get('coverSources',[]))
-            media='<img src="'+src+'" srcset="'+sources+'" sizes="(max-width:680px) calc(100vw - 40px), (max-width:1180px) 80vw, 1116px" width="'+str(width)+'" height="'+str(height)+'" loading="lazy" decoding="async" draggable="false" alt="'+title+'">'
+            sizes='(max-width:1180px) calc(100vw - 40px), 1116px' if ratio>1.3 else '(max-width:680px) calc((100vw - 52px) / 2), (max-width:1180px) calc((100vw - 80px) / 3), 360px'
+            media='<img src="'+src+'" srcset="'+sources+'" sizes="'+sizes+'" width="'+str(width)+'" height="'+str(height)+'" loading="lazy" decoding="async" draggable="false" alt="'+title+'">'
         cards.append('<article class="project-card" data-project-id="'+html.escape(str(item['id']),quote=True)+'" data-wide="'+str(ratio>1.3).lower()+'" style="--image-ratio:'+str(ratio)+'" aria-label="'+title+'">'+media+'</article>')
     return '<div class="gallery-batch fallback-grid">'+''.join(cards)+'</div>'
 

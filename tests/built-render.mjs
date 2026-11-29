@@ -8,6 +8,7 @@ async function built(name){return parseHTML(await readFile(new URL('../dist/'+na
 function start(window,name){
  const observer=class{observe(){}unobserve(){}};
  window.matchMedia=()=>({matches:true});
+ for(const card of window.document.querySelectorAll('#projects article'))card.getBoundingClientRect=()=>({width:360});
  const ctx=vm.createContext({window,document:window.document,location:new URL('https://forouzanwork.ir/'+(name==='index.html'?'':name)),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout,clearTimeout,FormData,Blob});
  for(const script of window.document.querySelectorAll('script:not([type])'))vm.runInContext(script.textContent,ctx);
 }
@@ -15,6 +16,7 @@ for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
  test(name+' displays work and contacts even when all scripts are unavailable',async()=>{
   const {document}=await built(name);
   assert.equal(document.querySelectorAll('#projects article').length,images);
+  assert.match(document.querySelector('#projects img').getAttribute('sizes'),/360px$/);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
   assert.equal(document.querySelectorAll('#contact-links a').length,4);
   assert.equal(document.querySelectorAll('noscript').length,0);
@@ -30,6 +32,7 @@ for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
   assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,false);
   for(const node of original)assert.equal(node.isConnected,true);
   for(const image of document.querySelectorAll('#projects img'))assert.equal(image.loading,'eager');
+  for(const image of document.querySelectorAll('#projects img'))assert.equal(image.sizes,'360px');
   assert.equal(document.querySelectorAll('#contact-links a').length,4);
   for(const node of contacts)assert.equal(node.isConnected,true);
   assert.equal(document.querySelectorAll('#projects article').length,images);
