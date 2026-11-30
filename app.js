@@ -1,10 +1,10 @@
 const services = {
- motion:['حرکت برای ایده‌ها','Ideas in motion','موشن‌گرافیک برای معرفی محصول، توضیح یک مفهوم و روایت داستان برند.','Motion graphics for product launches, explainers and brand stories.','◈'],
- editing:['روایت، فریم به فریم','Frame by frame','تدوین ویدئو با تمرکز روی روایت، ریتم، صدا و تجربهٔ مخاطب.','Video editing shaped by story, pacing, sound and the viewing experience.','▷'],
- graphic:['تصویری که به یاد می‌مونه','Design that stays with you','طراحی محتوای بصری، کاور، پوستر و اقلام گرافیکی هماهنگ با برند.','Visual content, covers, posters and graphic assets that fit your brand.','▧'],
- content:['محتوا برای آدم‌ها','Content for people','تبدیل ایده‌ها به محتوای قابل انتشار برای شبکه‌های اجتماعی و کانال‌های برند.','Turning ideas into content for social platforms and brand channels.','✦'],
- script:['داستان از اینجا شروع می‌شه','It starts with a story','ایده‌پردازی، نوشتن هوک و سناریوی ویدئو متناسب با موضوع و مخاطب.','Concepts, hooks and video scripts built around your subject and audience.','✎'],
- strategy:['هر محتوا، با یک هدف','Content with direction','شناخت مخاطب، انتخاب موضوع و برنامه‌ریزی مسیر انتشار محتوا.','Audience insight, topic selection and a clear content publishing plan.','◎']
+ motion:['موشن‌گرافیست','Motion graphics designer','به طرح‌های ثابت جان می‌دم؛ با حرکت، ریتم و جزئیاتی که ایدهٔ برندت رو به یک روایت دیدنی تبدیل می‌کنن.','I bring still designs to life with motion, rhythm and details that turn a brand idea into a visual story.','◈'],
+ editing:['تدوینگر','Video editor','از بین فریم‌ها، قصه رو پیدا می‌کنم؛ تصویر، صدا و ریتم رو کنار هم می‌چینم تا ویدئو از اولین ثانیه همراهت کنه.','I find the story between the frames, bringing picture, sound and rhythm together to draw viewers in from the first second.','▷'],
+ graphic:['طراح گرافیک','Graphic designer','ایده‌ها رو به تصویرهایی تبدیل می‌کنم که هم زیبا باشن، هم حرفی برای گفتن داشته باشن؛ از پوستر و کاور تا طراحی محتوای برند.','I turn ideas into visuals with something to say, from posters and covers to branded content.','▧'],
+ script:['سناریونویس','Scriptwriter','قبل از روشن‌شدن دوربین، داستان رو می‌سازم؛ با یک شروع کنجکاوکننده، روایت منسجم و پایانی که توی ذهن بمونه.','I shape the story before the camera rolls, with an intriguing opening, a coherent narrative and an ending that stays with the viewer.','✎'],
+ strategy:['استراتژیست محتوا','Content strategist','برای محتوا مسیر می‌چینم؛ از شناخت مخاطب و انتخاب موضوع تا برنامهٔ انتشار، تا هر محتوا بدونه با کی حرف می‌زنه و قراره به کجا برسه.','I give content direction through audience insight, topic selection and publishing plans, with a clear purpose for every piece.','◎'],
+ content:['تولیدکنندهٔ محتوا','Content creator','ایده رو از روی کاغذ به محتوای آمادهٔ انتشار می‌رسونم؛ با ترکیبی از تصویر، ویدئو و متن که زبان برندت رو یکدست نگه داره.','I take ideas from the page to publish-ready content, combining visuals, video and copy in a consistent brand voice.','✦']
 };
 let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fa';
 let siteData = window.__portfolioPreview || window.__portfolioData || {projects:[],contact:{phone:'',email:'',telegram:'',instagram:''}};
