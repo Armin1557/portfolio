@@ -35,4 +35,4 @@ def contacts(content,asset_map):
 def services(source):
     block=re.search(r'const services = (\{.*?\n\});',source,re.S).group(1)
     data=ast.literal_eval(re.sub(r'^\s*(\w+):',r"'\1':",block,flags=re.M))
-    return ''.join('<article class="service"><div class="service-icon" aria-hidden="true">'+html.escape(v[4])+'</div><h3>'+html.escape(v[0])+'</h3><p>'+html.escape(v[2])+'</p></article>' for v in data.values())
+    return ''.join('<article class="service"><div class="service-icon" aria-hidden="true">'+(v[4] if v[4].startswith('<svg ') else html.escape(v[4]))+'</div><h3>'+html.escape(v[0])+'</h3><p>'+html.escape(v[2])+'</p></article>' for v in data.values())

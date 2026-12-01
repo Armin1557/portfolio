@@ -23,6 +23,7 @@ for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
   assert.equal(document.querySelectorAll('#contact-links a').length,4);
   assert.equal(document.querySelectorAll('noscript').length,0);
   assert.equal(document.querySelectorAll('#service-list article').length,6);
+  assert.equal(document.querySelectorAll('#service-list .service-icon svg').length,6);
   assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,true);
   const studio=document.querySelector('#studio img');
   assert.ok(studio.src.startsWith('data:image/webp;base64,'));
@@ -37,6 +38,7 @@ for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
   const original=[...document.querySelectorAll('#projects img,#video-projects video')];
   const contacts=[...document.querySelectorAll('#contact-links a')];
   start(window,name);
+  assert.equal(document.querySelectorAll('#service-list .service-icon svg').length,6);
   assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,false);
   for(const node of original)assert.equal(node.isConnected,true);
   for(const image of document.querySelectorAll('#projects img'))assert.equal(image.loading,'eager');
