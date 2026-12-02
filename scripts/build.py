@@ -32,7 +32,7 @@ for name in ['index.html','work.html','admin.html']:
         # A small embedded logo avoids another potentially stalled CDN request.
         page=page.replace('src="assets/brand/shadow-studio.webp"','src="'+inline_image('assets/brand/shadow-studio.webp')+'"')
         full_page=page
-        for key,is_video,limit,actions in [('projects',False,8,'more-projects'),('video-projects',True,4,'more-videos')]:
+        for key,is_video,limit,actions in [('projects',False,8,'more-projects'),('video-projects',True,6,'more-videos')]:
             items=[p for p in content.get('projects',[]) if (p.get('type')=='video')==is_video]
             old='<div id="'+key+'" class="projects '+('video-gallery' if is_video else 'image-gallery')+'"></div>'
             prefix='<div id="'+key+'" data-prerendered="fa" class="projects '+('video-gallery' if is_video else 'image-gallery')+'">'

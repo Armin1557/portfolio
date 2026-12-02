@@ -11,7 +11,7 @@ let siteData = window.__portfolioPreview || window.__portfolioData || {projects:
 const text = (fa,en) => lang === 'fa' ? fa : en;
 const localized = (item, key) => item[key + (lang === 'fa' ? 'Fa' : 'En')] || item[key + 'Fa'] || item[key + 'En'] || '';
 function safeUrl(value,allowImage=false){if(allowImage&&/^data:image\/(png|jpeg|webp);base64,/i.test(value))return value;try{const url=new URL(value,location.href);return ['http:','https:','blob:'].includes(url.protocol)?url.href:'';}catch{return '';}}
-const galleryPageSize = {image:8, video:4};
+const galleryPageSize = {image:8, video:6};
 const galleryVisible = location.pathname.endsWith('/work.html') ? {image:Number.MAX_SAFE_INTEGER,video:Number.MAX_SAFE_INTEGER} : {...galleryPageSize};
 function renderProjects() {
  for (const [kind, id, actionsId] of [['image','projects','more-projects'],['video','video-projects','more-videos']]) {

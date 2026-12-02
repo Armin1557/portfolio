@@ -7,13 +7,13 @@ import {parseHTML} from 'linkedom';
 const source=await readFile(new URL('../app.js',import.meta.url),'utf8');
 const html=await readFile(new URL('../index.html',import.meta.url),'utf8');
 const content=JSON.parse(await readFile(new URL('../content.json',import.meta.url),'utf8'));
-function page({reducedMotion=true}={}){
+function page({reducedMotion=true,data=content}={}){
  const {window,document}=parseHTML(html);
  let now=0,id=0;const timers=new Map();
  function later(fn,delay){const key=++id;timers.set(key,{at:now+delay,fn});return key;}
  function advance(ms){const end=now+ms;for(;;){const next=[...timers].sort((a,b)=>a[1].at-b[1].at)[0];if(!next||next[1].at>end)break;now=next[1].at;timers.delete(next[0]);next[1].fn();}now=end;}
  const observer=class{observe(){}unobserve(){}};
- window.__portfolioData=structuredClone(content);window.matchMedia=()=>({matches:reducedMotion});
+ window.__portfolioData=structuredClone(data);window.matchMedia=()=>({matches:reducedMotion});
  vm.runInNewContext(source,{window,document,location:new URL('https://forouzanwork.ir/'),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout:later,clearTimeout:key=>timers.delete(key),FormData,Blob});
  function media(video){
   video.paused=true;video.ended=false;video.currentTime=0;
@@ -26,9 +26,14 @@ function page({reducedMotion=true}={}){
  return {window,document,advance,media,emit,notice};
 }
 test('playing another video pauses its predecessor, including videos added by load more',()=>{
- const {document,media,advance,notice}=page();
+ const data=structuredClone(content);
+ const extra={...data.projects.find(p=>p.type==='video'),id:'extra-video'};
+ data.projects.push(extra);
+ const {document,media,advance,notice}=page({data});
+ assert.equal(document.querySelectorAll('video').length,6);
  const first=media(document.querySelector('video'));first.play();
  document.querySelector('#more-videos button').click();
+ assert.equal(document.querySelectorAll('video').length,7);
  assert.equal(first.paused,false);
  const last=media([...document.querySelectorAll('video')].at(-1));last.play();
  assert.equal(first.paused,true);assert.equal(last.paused,false);
