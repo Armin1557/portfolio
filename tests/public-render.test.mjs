@@ -22,7 +22,7 @@ function page(data){
 }
 function assertContent(document){
  assert.equal(document.querySelectorAll('#projects article').length,Math.min(8,content.projects.filter(p=>p.type==='image').length));
- assert.equal(document.querySelectorAll('#video-projects video').length,Math.min(3,content.projects.filter(p=>p.type==='video').length));
+ assert.equal(document.querySelectorAll('#video-projects video').length,Math.min(4,content.projects.filter(p=>p.type==='video').length));
  const links=[...document.querySelectorAll('#contact-links .social-card')].map(a=>a.getAttribute('href'));
  assert.deepEqual(links,['telegram','whatsapp','linkedin','instagram'].map(k=>content.contact[k]));
  assert.ok(document.querySelector('#collaboration-form').querySelector('button'));

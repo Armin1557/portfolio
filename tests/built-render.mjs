@@ -12,7 +12,7 @@ function start(window,name){
  const ctx=vm.createContext({window,document:window.document,location:new URL('https://forouzanwork.ir/'+(name==='index.html'?'':name)),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout,clearTimeout,FormData,Blob});
  for(const script of window.document.querySelectorAll('script:not([type])'))vm.runInContext(script.textContent,ctx);
 }
-for(const [name,images,videos] of [['index.html',8,3],['work.html',16,6]]){
+for(const [name,images,videos] of [['index.html',8,4],['work.html',16,6]]){
  test(name+' displays work and contacts even when all scripts are unavailable',async()=>{
   const {document}=await built(name);
   assert.equal(document.querySelectorAll('#projects article').length,images);
