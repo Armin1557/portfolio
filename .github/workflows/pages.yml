@@ -35,7 +35,7 @@ jobs:
           PY
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add index.html style.css app.js content.json admin.html editor.js assets .nojekyll README.fa.md THIRD-PARTY.md
+          git add index.html style.css app.js content.json locale.js assets .nojekyll README.fa.md THIRD-PARTY.md
           if ! git diff --cached --quiet; then
             git commit -m 'Extract portfolio source and local assets for hosting'
             git push origin HEAD:main

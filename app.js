@@ -6,7 +6,8 @@ const services = {
  strategy:['استراتژیست محتوا','Content strategist','برای محتوا مسیر می‌چینم؛ از شناخت مخاطب و انتخاب موضوع تا برنامهٔ انتشار، تا هر محتوا بدونه با کی حرف می‌زنه و قراره به کجا برسه.','I give content direction through audience insight, topic selection and publishing plans, with a clear purpose for every piece.','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true" focusable="false"><rect x="3" y="14" width="4" height="7" rx="1.8" opacity=".35"/><rect x="10" y="9" width="4" height="12" rx="1.8" opacity=".65"/><rect x="17" y="3" width="4" height="18" rx="1.8"/></svg>'],
  content:['تولیدکنندهٔ محتوا','Content creator','ایده رو از روی کاغذ به محتوای آمادهٔ انتشار می‌رسونم؛ با ترکیبی از تصویر، ویدئو و متن که زبان برندت رو یکدست نگه داره.','I take ideas from the page to publish-ready content, combining visuals, video and copy in a consistent brand voice.','<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z"/></svg>']
 };
-let lang = new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fa';
+let lang = window.__initialLanguage || (new URLSearchParams(location.search).get('lang') === 'en' ? 'en' : 'fa');
+let languageTouched=false;
 let siteData = window.__portfolioPreview || window.__portfolioData || {projects:[],contact:{phone:'',email:'',telegram:'',instagram:''}};
 const text = (fa,en) => lang === 'fa' ? fa : en;
 const localized = (item, key) => item[key + (lang === 'fa' ? 'Fa' : 'En')] || item[key + 'Fa'] || item[key + 'En'] || '';
@@ -296,6 +297,7 @@ function render(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
  document.querySelectorAll('[data-fa]').forEach(el=>{el.innerHTML=el.dataset[lang];});
  document.querySelector('#language').textContent=lang==='fa'?'EN':'فا';
+ document.querySelector('#language').setAttribute('aria-label',text('تغییر زبان به انگلیسی','Switch language to Persian'));
  document.querySelector('.skip').textContent=text('رفتن به محتوا','Skip to content');
  document.querySelector('#theme').setAttribute('aria-label',text('تغییر تم','Switch theme'));
  document.title=text('مرتضی فروزان | طراحی، حرکت و محتوا','Morteza Forozan | Design, Motion & Content');
@@ -304,7 +306,9 @@ function render(){
  renderProjects();
 }
 document.querySelector('#language').addEventListener('click', () => transitionPage(() => {
+ languageTouched=true;
  lang = lang === 'fa' ? 'en' : 'fa';
+ try{localStorage.setItem('mf-language',lang);}catch{}
  const url = new URL(location.href);
  url.searchParams.set('lang', lang);
  history.replaceState(null, '', url);
@@ -506,3 +510,39 @@ if(new URLSearchParams(location.search).get('preview')==='1' && window.opener){
 // Enable submission only once the protected contact handler is attached.
 requestForm.querySelector('button[type=submit]').disabled=false;
 document.querySelector('#form-unavailable').hidden=true;
+
+
+// A first-visit spotlight, dismissed by any click, tap or Escape.
+function showLanguageGuide(){
+ try{if(localStorage.getItem('mf-language-tour-v1'))return;}catch{}
+ const target=document.getElementById('language');
+ const rect=target?.getBoundingClientRect?.();
+ if(!rect?.width||document.getElementById('language-tour'))return;
+ const tour=document.createElement('div');tour.id='language-tour';tour.className='language-tour';
+ tour.tabIndex=-1;tour.setAttribute('role','dialog');tour.setAttribute('aria-modal','true');tour.setAttribute('aria-labelledby','language-tour-title');
+ const hole=document.createElement('div');hole.className='language-tour-hole';hole.setAttribute('aria-hidden','true');
+ const copy=document.createElement('div');copy.className='language-tour-copy';
+ const title=document.createElement('strong');title.id='language-tour-title';title.textContent=text('با زبان خودت ببین.','Make yourself at home.');
+ const description=document.createElement('p');description.textContent=text('از اینجا می‌تونی زبان سایت رو تغییر بدی.','Switch between English and فارسی right here.');
+ const hint=document.createElement('span');hint.textContent=text('برای ادامه، هرجای صفحه بزن.','Click or tap anywhere to continue.');
+ copy.append(title,description,hint);tour.append(hole,copy);
+ function position(){
+  const r=target.getBoundingClientRect();const viewport=document.documentElement.clientWidth||window.innerWidth;
+  hole.style.left=(r.left-6)+'px';hole.style.top=(r.top-6)+'px';hole.style.width=(r.width+12)+'px';hole.style.height=(r.height+12)+'px';
+  const width=Math.min(300,viewport-32);copy.style.width=width+'px';copy.style.left=Math.max(16,Math.min(r.left+r.width/2-width/2,viewport-width-16))+'px';copy.style.top=(r.bottom+24)+'px';
+ }
+ function dismiss(){
+  try{localStorage.setItem('mf-language-tour-v1','1');}catch{}
+  document.body.classList.remove('language-tour-open');
+  window.removeEventListener('resize',position);window.removeEventListener('scroll',position);
+  tour.remove();target.focus?.({preventScroll:true});
+ }
+ tour.addEventListener('click',dismiss);
+ tour.addEventListener('keydown',event=>{if(['Escape','Enter',' ','Tab'].includes(event.key)){event.preventDefault();dismiss();}});
+ document.body.append(tour);document.body.classList.add('language-tour-open');position();tour.focus?.({preventScroll:true});
+ window.addEventListener('resize',position);window.addEventListener('scroll',position,{passive:true});
+}
+Promise.resolve(window.__languageReady||lang).then(resolved=>{
+ if(!languageTouched&&(resolved==='fa'||resolved==='en')&&resolved!==lang){lang=resolved;render();}
+ showLanguageGuide();
+});

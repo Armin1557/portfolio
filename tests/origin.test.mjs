@@ -10,7 +10,7 @@ test('cache public successes while keeping admin and live content uncached', asy
    ['/style.css?v='+'a'.repeat(40),86400,'immutable'],
    ['/assets/fonts/Ravi-Regular.5fb9386766.woff2',86400,'immutable'],
    ['/assets/portrait.webp',3600,'max-age=3600'],
-   ['/admin.html',0,'no-store'],['/content.json',0,'no-store'],['/deployment.json',0,'no-store']
+   ['/content.json',0,'no-store'],['/deployment.json',0,'no-store']
   ]) {
    globalThis.fetch=async(url,options)=>{
     assert.equal(options.headers.has('Cookie'),false);

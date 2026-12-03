@@ -2,6 +2,7 @@ const BASE='https://armin1557.github.io/portfolio';
 export async function githubOrigin(request){
  const url=new URL(request.url);
  if(!['GET','HEAD'].includes(request.method))return new Response('Method not allowed',{status:405});
+ if(/^\/(?:admin(?:\.html)?(?:\/|$)|editor\.js$|admin-auth\.js$)/.test(url.pathname))return new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}});
  if(url.pathname.startsWith('/api/'))return new Response('Not found',{status:404});
  // Never forward visitor cookies, authorization, or a user-selected host to the origin.
  const upstream=new URL(BASE);upstream.pathname=BASE.slice(new URL(BASE).origin.length)+url.pathname;upstream.search=url.search;
@@ -19,7 +20,6 @@ export async function githubOrigin(request){
   if(url.pathname==='/'||url.pathname.endsWith('.html'))result.headers.set('Cache-Control','no-cache');
   if(staticAsset&&!privateAsset)result.headers.set('Cache-Control',(versioned||font)?'public, max-age=31536000, immutable':'public, max-age=3600');
   if(/\/(admin\.html|editor\.js|admin-auth\.js|deployment\.json|content\.json)$/.test(url.pathname))result.headers.set('Cache-Control','no-store');
-  if(url.pathname==='/admin.html')result.headers.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https:; media-src 'self' blob: https:; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'");
   return result;
  }catch{return new Response('سایت موقتاً در دسترس نیست. کمی بعد دوباره تلاش کن.',{status:502,headers:{'Content-Type':'text/plain; charset=utf-8'}});}
 }

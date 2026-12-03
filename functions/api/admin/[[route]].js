@@ -1,2 +1,2 @@
-import {handleAdmin} from '../../../server/admin.mjs';
-export const onRequest = ({request,env,params}) => handleAdmin(request,env,Array.isArray(params.route)?params.route.join('/'):params.route);
+// Administration was removed; reject every legacy operation.
+export const onRequest=()=>new Response('Not found',{status:404,headers:{'Cache-Control':'no-store'}});

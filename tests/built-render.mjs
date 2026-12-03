@@ -9,7 +9,7 @@ function start(window,name){
  const observer=class{observe(){}unobserve(){}};
  window.matchMedia=()=>({matches:true});
  for(const card of window.document.querySelectorAll('#projects article'))card.getBoundingClientRect=()=>({width:360});
- const ctx=vm.createContext({window,document:window.document,location:new URL('https://forouzanwork.ir/'+(name==='index.html'?'':name)),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout,clearTimeout,FormData,Blob});
+ const ctx=vm.createContext({window,document:window.document,location:new URL('https://forouzanwork.ir/'+(name==='index.html'?'':name)),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout,clearTimeout,FormData,Blob,AbortController,fetch:async()=>({ok:true,text:async()=>'loc=IR\n'})});
  for(const script of window.document.querySelectorAll('script:not([type])'))vm.runInContext(script.textContent,ctx);
 }
 for(const [name,images,videos] of [['index.html',8,6],['work.html',16,6]]){

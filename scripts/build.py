@@ -4,7 +4,7 @@ root=Path(__file__).resolve().parents[1]
 out=root/'dist'
 if out.exists(): shutil.rmtree(out)
 out.mkdir()
-for name in ['index.html','site.webmanifest','style.css','app.js','content.json','admin.html','editor.js','admin-auth.js','.nojekyll','_headers','_routes.json']:
+for name in ['index.html','site.webmanifest','style.css','app.js','content.json','locale.js','.nojekyll','_headers','_routes.json']:
     shutil.copy2(root/name,out/name)
 shutil.copytree(root/'assets',out/'assets')
 commit=os.environ.get('CF_PAGES_COMMIT_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
@@ -12,15 +12,17 @@ css=(root/'style.css').read_text()
 # Fonts stay local, cacheable and non-blocking; never copy 5 font files into HTML.
 font_css=''.join(re.findall(r'@font-face\{[^}]+\}',css))
 css=re.sub(r'@font-face\{[^}]+\}','',css)
+locale=(root/'locale.js').read_text()
+assert '</script' not in locale.lower()
 app=(root/'app.js').read_text()
 assert '</script' not in app.lower()
 content=json.loads((root/'content.json').read_text())
 if os.environ.get('PORTFOLIO_PUBLIC_HOST') == 'github-pages':
     from media import prepare
     content=prepare(content,root,out)
-for name in ['index.html','work.html','admin.html']:
+for name in ['index.html','work.html']:
     page=(root/('index.html' if name=='work.html' else name)).read_text()
-    for asset in ['style.css','app.js','admin-auth.js']:
+    for asset in ['style.css','locale.js','app.js']:
         page=page.replace('\"'+asset+'\"','\"'+asset+'?v='+commit+'\"')
     if name in ('index.html','work.html'):
         def inline_image(path):
@@ -50,6 +52,7 @@ for name in ['index.html','work.html','admin.html']:
         page=page.replace('</head>','<script type="application/ld+json">'+json.dumps(person,ensure_ascii=False).replace('<','\\u003c')+'</script></head>')
         data=json.dumps(content,ensure_ascii=False).replace('<', chr(92)+'u003c').replace('>', chr(92)+'u003e').replace('&', chr(92)+'u0026')
         page=page.replace('<script src=\"app.js', '<script>window.__assetMap='+'{}'+';window.__portfolioData='+data+';</script><script src=\"app.js')
+        page=re.sub(r'<script src="locale\.js\?v=[a-f0-9]+" defer></script>',lambda _: '<script>'+locale+'</script>',page)
         page=re.sub(r'<script src="app\.js\?v=[a-f0-9]+" defer></script>',lambda _: '<script>'+app+'</script>',page)
     # Inline styling and script keep first rendering independent of extra requests.
     page=re.sub(r'<link rel="preload"[^>]*as="font"[^>]*>','',page)
@@ -58,17 +61,6 @@ for name in ['index.html','work.html','admin.html']:
     (out/name).write_text(page)
 (out/'deployment.json').write_text(json.dumps({'commit':commit}))
 print('Static assets ready in dist/')
-
-# GitHub's static host needs a directory index for the old /admin entry point.
-# Cloudflare keeps its existing clean /admin.html route and same-origin session.
-if os.environ.get('PORTFOLIO_PUBLIC_HOST') == 'github-pages':
-    (out/'admin').mkdir()
-    (out/'admin'/'index.html').write_text(
-        '<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8">'
-        '<meta name="viewport" content="width=device-width,initial-scale=1">'
-        '<meta name="robots" content="noindex,nofollow">'
-        '<meta http-equiv="refresh" content="0;url=https://api.forouzanwork.ir/admin">'
-        '<title>ورود مدیریت</title><a href="https://api.forouzanwork.ir/admin">ورود مدیریت</a></html>')
 
 (out/'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://forouzanwork.ir/sitemap.xml\n')
 (out/'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://forouzanwork.ir/</loc></url></urlset>')
