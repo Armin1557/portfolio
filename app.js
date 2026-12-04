@@ -241,6 +241,7 @@ function renderGallery(parent, items, isVideo, existingBatch=null) {
   cover.setAttribute('draggable','false');
   cover.decoding = 'async';
   const ratio = Number(item.width) > 0 && Number(item.height) > 0 ? item.width / item.height : 1;
+  if (!isVideo) card.dataset.wide = String(ratio > 1.3);
   const entry = {card, ratio};
   entries.push(entry);
   if (!(Number(item.width) > 0 && Number(item.height) > 0)) {
