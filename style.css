@@ -109,14 +109,15 @@ main,.wrap,.hero-copy,.portrait-stage,.request-grid,.editor-grid,.skill-grid,.ai
 /* First-visit language spotlight: the actual language button stays visible. */
 .language-tour{position:fixed;inset:0;z-index:1000;cursor:pointer;font-family:Ravi,Tahoma,sans-serif;animation:language-tour-in .24s ease}.language-tour-hole{position:absolute;border-radius:12px;box-shadow:0 0 0 100vmax #07152ec4;outline:2px solid #65a6ff;pointer-events:none}.language-tour-copy{position:absolute;padding:22px;border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink);box-shadow:0 12px 40px #0002;text-align:start;line-height:1.9}.language-tour-copy strong{display:block;color:var(--blue);font-size:20px}.language-tour-copy p{font-size:16px;margin:9px 0}.language-tour-copy span{font-size:14px;color:var(--muted)}body.language-tour-open{overflow:hidden}@keyframes language-tour-in{from{opacity:0}to{opacity:1}}@media(prefers-reduced-motion:reduce){.language-tour{animation:none}}
 
-/* Compact phone contact sheet: retain complete artwork, not oversized rows. */
+/* Mobile artwork rows align tile heights without cropping or stretching. */
+.image-gallery .fallback-grid .mobile-art-row{display:contents}
 @media(max-width:680px){
- .image-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;width:100%;margin-inline:auto}
- .image-gallery .gallery-batch,.image-gallery .portfolio-row{display:contents}
- .image-gallery .project-card{width:100%;min-width:0;max-width:100%;margin:0;border-radius:10px;aspect-ratio:var(--image-ratio);align-self:start}
- .image-gallery .project-card[data-wide=true]{grid-column:1/-1}
+ .image-gallery{--gallery-gap:10px;width:100%;margin-inline:auto}
+ .image-gallery .gallery-batch.fallback-grid{display:flex}
+ .image-gallery .mobile-art-row,.image-gallery .fallback-grid .mobile-art-row{display:flex;align-items:flex-start;gap:var(--gallery-gap);width:100%;min-width:0;align-self:center}
+ .image-gallery .mobile-art-row[data-single=true]{width:calc((100% - var(--gallery-gap))/2)}
+ .image-gallery .mobile-art-row .project-card{flex:var(--image-flex,1) 1 0%;width:auto;min-width:0;margin:0;border-radius:10px;aspect-ratio:var(--image-ratio)}
  .image-gallery .project-card img{width:100%;height:100%;object-fit:contain;aspect-ratio:var(--image-ratio)}
- .image-gallery .gallery-empty{grid-column:1/-1}
  .image-gallery .image-retry{inset-inline:6px;bottom:6px;padding:7px 6px;font-size:11px;line-height:1.6;border-radius:7px}
  .work-section .gallery-actions{margin-top:20px}
 }

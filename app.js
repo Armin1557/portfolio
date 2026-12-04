@@ -149,11 +149,49 @@ function updateImageSizes(container) {
   if(image && width>0)image.sizes=Math.ceil(width)+'px';
  }
 }
+function galleryLayout(container) {
+ return container.dataset.galleryType === 'image' && window.matchMedia?.('(max-width: 680px)').matches
+  ? 'art-rows' : galleryMode(container.clientWidth);
+}
+function mobileArtRows(entries) {
+ const fragment = document.createDocumentFragment();
+ const appendRow = (items, wide = false) => {
+  const row = document.createElement('div');
+  row.className = 'mobile-art-row';
+  if (!wide && items.length === 1) row.dataset.single = 'true';
+  for (const {card,ratio} of items) {
+   card.style.setProperty('--image-ratio', ratio);
+   card.style.setProperty('--image-flex', ratio);
+   row.append(card);
+  }
+  fragment.append(row);
+ };
+ let group = [];
+ const flush = () => {
+  for (let i=0; i<group.length;) {
+   const count = group.length-i === 3 ? 3 : 2;
+   appendRow(group.slice(i,i+count));
+   i += count;
+  }
+  group = [];
+ };
+ for (const entry of entries) {
+  if (entry.ratio > 1.3) { flush(); appendRow([entry], true); }
+  else group.push(entry);
+ }
+ flush();
+ return fragment;
+}
 function arrangeImages(container) {
  const entries = galleryEntries.get(container);
  if (!entries?.length) return;
- const mode = galleryMode(container.clientWidth);
+ const mode = galleryLayout(container);
  galleryModes.set(container, mode);
+ if (mode === 'art-rows') {
+  container.replaceChildren(mobileArtRows(entries));
+  updateImageSizes(container);
+  return;
+ }
  const limits = container.dataset.galleryType === 'video'
   ? {phone:[1,1,1,1],small:[2,2,1,1],tablet:[3,2,2,1],desktop:[3,3,2,1]}[mode]
   : {phone:[2,1,1,1],small:[2,2,1,1],tablet:[3,3,2,1],desktop:[4,4,3,1]}[mode];
@@ -190,7 +228,7 @@ function arrangeImages(container) {
 }
 const galleryResize = 'ResizeObserver' in window ? new ResizeObserver(entries => {
  for (const entry of entries) {
-  if (galleryModes.get(entry.target) !== galleryMode(entry.contentRect.width)) arrangeImages(entry.target);
+  if (galleryModes.get(entry.target) !== galleryLayout(entry.target)) arrangeImages(entry.target);
   else updateImageSizes(entry.target);
  }
 }) : null;

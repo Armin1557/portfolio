@@ -3,6 +3,7 @@ import html, re, ast
 
 def gallery(items):
     cards=[]
+    images=bool(items) and all(item.get('type')!='video' for item in items)
     for item in items:
         title=html.escape(item.get('titleFa') or item.get('titleEn') or 'نمونه‌کار',quote=True)
         src=html.escape(item.get('displayCover') or item.get('cover',''),quote=True)
@@ -14,8 +15,29 @@ def gallery(items):
             sources=', '.join(html.escape(v['src'],quote=True)+' '+str(v['width'])+'w' for v in item.get('coverSources',[]))
             sizes='(max-width:1180px) calc(100vw - 40px), 1116px' if ratio>1.3 else '(max-width:680px) calc((100vw - 52px) / 2), (max-width:1180px) calc((100vw - 80px) / 3), 360px'
             media='<img src="'+src+'" srcset="'+sources+'" sizes="'+sizes+'" width="'+str(width)+'" height="'+str(height)+'" loading="lazy" decoding="async" draggable="false" alt="'+title+'">'
-        cards.append('<article class="project-card" data-project-id="'+html.escape(str(item['id']),quote=True)+'" data-wide="'+str(ratio>1.3).lower()+'" style="--image-ratio:'+str(ratio)+'" aria-label="'+title+'">'+media+'</article>')
-    return '<div class="gallery-batch fallback-grid">'+''.join(cards)+'</div>'
+        cards.append((ratio,'<article class="project-card" data-project-id="'+html.escape(str(item['id']),quote=True)+'" data-wide="'+str(ratio>1.3).lower()+'" style="--image-ratio:'+str(ratio)+(';--image-flex:'+str(ratio) if images else '')+'" aria-label="'+title+'">'+media+'</article>'))
+    if not images:
+        return '<div class="gallery-batch fallback-grid">'+''.join(card for _,card in cards)+'</div>'
+    rows=[]
+    group=[]
+    def row(items, wide=False):
+        single=' data-single="true"' if not wide and len(items)==1 else ''
+        rows.append('<div class="mobile-art-row"'+single+'>'+''.join(items)+'</div>')
+    def flush():
+        offset=0
+        while offset<len(group):
+            count=3 if len(group)-offset==3 else 2
+            row(group[offset:offset+count])
+            offset+=count
+        group.clear()
+    for ratio,card in cards:
+        if ratio>1.3:
+            flush()
+            row([card],wide=True)
+        else:
+            group.append(card)
+    flush()
+    return '<div class="gallery-batch fallback-grid">'+''.join(rows)+'</div>'
 
 def contacts(content,asset_map):
     cards=[]
