@@ -19,7 +19,7 @@ def gallery(items):
 
 def contacts(content,asset_map):
     cards=[]
-    for key,name,detail,caption in [('telegram','Telegram','@forouzan100','گفت‌وگو در تلگرام'),('whatsapp','WhatsApp','@forouzan100','گفت‌وگو در واتساپ'),('linkedin','LinkedIn','Morteza Forozan','مسیر حرفه‌ای من'),('instagram','Instagram','@shadow.cre','اینستاگرام شدو استدیو')]:
+    for key,name,detail,caption in [('telegram','Telegram','@forouzan100','گفت‌وگو در تلگرام'),('whatsapp','WhatsApp','@forouzan100','گفت‌وگو در واتساپ'),('linkedin','LinkedIn','Morteza Forouzan','مسیر حرفه‌ای من'),('instagram','Instagram','@shadow.cre','اینستاگرام شدو استدیو')]:
         url=content.get('contact',{}).get(key,'')
         if not url.startswith(('https://','http://')):continue
         path='assets/social/'+key+'.webp'

@@ -300,7 +300,7 @@ function render(){
  document.querySelector('#language').setAttribute('aria-label',text('تغییر زبان به انگلیسی','Switch language to Persian'));
  document.querySelector('.skip').textContent=text('رفتن به محتوا','Skip to content');
  document.querySelector('#theme').setAttribute('aria-label',text('تغییر تم','Switch theme'));
- document.title=text('مرتضی فروزان | طراحی، حرکت و محتوا','Morteza Forozan | Design, Motion & Content');
+ document.title=text('مرتضی فروزان | طراحی، حرکت و محتوا','Morteza Forouzan | Design, Motion & Content');
  const list=document.querySelector('#service-list');list.replaceChildren();for(const item of Object.values(services)){const article=document.createElement('article');article.className='service';article.innerHTML=`<div class="service-icon" aria-hidden="true">${item[4]}</div><h3>${item[lang==='fa'?0:1]}</h3><p>${item[lang==='fa'?2:3]}</p>`;list.append(article);}
  renderContacts();
  renderProjects();
@@ -384,7 +384,7 @@ requestForm.addEventListener('submit', async event => {
  if(sendButton.disabled||delivered)return;
  const service = requestForm.elements.service.selectedOptions[0].textContent;
  requestText = [
-  text('درخواست همکاری با مرتضی فروزان', 'Collaboration request for Morteza Forozan'),
+  text('درخواست همکاری با مرتضی فروزان', 'Collaboration request for Morteza Forouzan'),
   text('نام', 'Name') + ' — ' + fields.get('name').trim(),
   text('ایمیل', 'Email') + ' — ' + fields.get('email').trim(),
   text('شمارهٔ تماس', 'Phone') + ' — ' + fields.get('phone').trim(),
@@ -447,7 +447,7 @@ function renderContacts() {
  const platforms = [
   { key: 'telegram', name: 'Telegram', detail: '@forouzan100', fa: 'گفت‌وگو در تلگرام', en: 'Message me on Telegram' },
   { key: 'whatsapp', name: 'WhatsApp', detail: contact.whatsappHandle || '@forouzan100', fa: 'گفت‌وگو در واتساپ', en: 'Message me on WhatsApp' },
-  { key: 'linkedin', name: 'LinkedIn', detail: 'Morteza Forozan', fa: 'مسیر حرفه‌ای من', en: 'My professional profile' },
+  { key: 'linkedin', name: 'LinkedIn', detail: 'Morteza Forouzan', fa: 'مسیر حرفه‌ای من', en: 'My professional profile' },
   { key: 'instagram', name: 'Instagram', detail: '@shadow.cre', fa: 'اینستاگرام شدو استدیو', en: 'Shadow Studio on Instagram' }
  ];
  platforms.forEach(platform => {
