@@ -300,7 +300,7 @@ function render(){
  document.querySelector('#language').setAttribute('aria-label',text('تغییر زبان به انگلیسی','Switch language to Persian'));
  document.querySelector('.skip').textContent=text('رفتن به محتوا','Skip to content');
  document.querySelector('#theme').setAttribute('aria-label',text('تغییر تم','Switch theme'));
- document.title=text('مرتضی فروزان | طراحی، حرکت و محتوا','Morteza Forouzan | Design, Motion & Content');
+ document.title=text('مرتضی فروزان | موشن دیزاین و تدوین','Morteza Forouzan | Motion Designer & Video Editor');
  const list=document.querySelector('#service-list');list.replaceChildren();for(const item of Object.values(services)){const article=document.createElement('article');article.className='service';article.innerHTML=`<div class="service-icon" aria-hidden="true">${item[4]}</div><h3>${item[lang==='fa'?0:1]}</h3><p>${item[lang==='fa'?2:3]}</p>`;list.append(article);}
  renderContacts();
  renderProjects();
