@@ -12,7 +12,7 @@ function start(window,name){
  const ctx=vm.createContext({window,document:window.document,location:new URL('https://forouzanwork.ir/'+(name==='index.html'?'':name)),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout,clearTimeout,FormData,Blob,AbortController,fetch:async()=>({ok:true,text:async()=>'loc=IR\n'})});
  for(const script of window.document.querySelectorAll('script:not([type])'))vm.runInContext(script.textContent,ctx);
 }
-for(const [name,images,videos] of [['index.html',8,6],['work.html',16,6]]){
+for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.html',16,6],['work-en.html',16,6]]){
  test(name+' displays work and contacts even when all scripts are unavailable',async()=>{
   const {document}=await built(name);
   assert.equal(document.querySelectorAll('#projects article').length,images);
@@ -31,7 +31,16 @@ for(const [name,images,videos] of [['index.html',8,6],['work.html',16,6]]){
   assert.deepEqual(Buffer.from(studio.src.split(',')[1],'base64'),await readFile(new URL('../assets/brand/shadow-studio.webp',import.meta.url)));
   assert.equal(studio.getAttribute('width'),'250');
   assert.equal(studio.getAttribute('decoding'),'async');
-  if(name==='index.html')assert.equal(document.querySelector('#more-projects a').getAttribute('href'),'work.html#work');
+  if(name==='index.html'||name==='en.html'){
+   const en=name==='en.html';
+   assert.equal(document.documentElement.lang,en?'en':'fa');
+   assert.equal(document.querySelector('link[rel=canonical]').getAttribute('href'),'https://forouzanwork.ir'+(en?'/en.html':'/'));
+   assert.deepEqual(Object.fromEntries([...document.querySelectorAll('link[hreflang]')].map(link=>[link.getAttribute('hreflang'),link.getAttribute('href')])),{fa:'https://forouzanwork.ir/','fa-IR':'https://forouzanwork.ir/',en:'https://forouzanwork.ir/en.html','x-default':'https://forouzanwork.ir/en.html'});
+   assert.equal(document.querySelector('#language').getAttribute('href'),en?'/':'/en.html');
+   assert.equal(document.querySelector('#more-projects a').getAttribute('href'),(en?'work-en.html':'work.html')+'#work');
+   assert.equal(document.querySelector('link[rel=icon]').getAttribute('href'),'/assets/brand/icon-192.png');
+   if(en)assert.match(document.querySelector('.intro').textContent,/Morteza Forouzan/);
+  }else assert.equal(document.querySelector('meta[name=robots]').getAttribute('content'),'noindex,follow');
  });
  test(name+' enhances existing images and videos without replacing their requests',async()=>{
   const {window,document}=await built(name);
@@ -47,7 +56,7 @@ for(const [name,images,videos] of [['index.html',8,6],['work.html',16,6]]){
   for(const node of contacts)assert.equal(node.isConnected,true);
   assert.equal(document.querySelectorAll('#projects article').length,images);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
-  if(name==='index.html'){
+  if(name==='index.html'||name==='en.html'){
    document.querySelector('#more-projects button').click();
    assert.equal(document.querySelectorAll('#projects article').length,16);
    for(const node of original)assert.equal(node.isConnected,true);

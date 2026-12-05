@@ -13,7 +13,7 @@ const text = (fa,en) => lang === 'fa' ? fa : en;
 const localized = (item, key) => item[key + (lang === 'fa' ? 'Fa' : 'En')] || item[key + 'Fa'] || item[key + 'En'] || '';
 function safeUrl(value,allowImage=false){if(allowImage&&/^data:image\/(png|jpeg|webp);base64,/i.test(value))return value;try{const url=new URL(value,location.href);return ['http:','https:','blob:'].includes(url.protocol)?url.href:'';}catch{return '';}}
 const galleryPageSize = {image:8, video:6};
-const galleryVisible = location.pathname.endsWith('/work.html') ? {image:Number.MAX_SAFE_INTEGER,video:Number.MAX_SAFE_INTEGER} : {...galleryPageSize};
+const galleryVisible = /\/work(?:-en)?\.html$/.test(location.pathname) ? {image:Number.MAX_SAFE_INTEGER,video:Number.MAX_SAFE_INTEGER} : {...galleryPageSize};
 function renderProjects() {
  for (const [kind, id, actionsId] of [['image','projects','more-projects'],['video','video-projects','more-videos']]) {
   const container=document.getElementById(id), actions=document.getElementById(actionsId);
@@ -335,16 +335,29 @@ function renderGallery(parent, items, isVideo, existingBatch=null) {
 function render(){
  document.documentElement.lang=lang;document.documentElement.dir=lang==='fa'?'rtl':'ltr';
  document.querySelectorAll('[data-fa]').forEach(el=>{el.innerHTML=el.dataset[lang];});
+ const localeLink=document.querySelector('#language');
+ if(localeLink.hasAttribute('data-locale-link')){
+  const gallery=/\/work(?:-en)?\.html$/.test(location.pathname);
+  localeLink.setAttribute('href',text(gallery?'/work-en.html':'/en.html',gallery?'/work.html':'/'));
+  localeLink.setAttribute('hreflang',text('en','fa'));
+ }
  document.querySelector('#language').textContent=lang==='fa'?'EN':'فا';
  document.querySelector('#language').setAttribute('aria-label',text('تغییر زبان به انگلیسی','Switch language to Persian'));
  document.querySelector('.skip').textContent=text('رفتن به محتوا','Skip to content');
  document.querySelector('#theme').setAttribute('aria-label',text('تغییر تم','Switch theme'));
- document.title=text('مرتضی فروزان | موشن دیزاین و تدوین','Morteza Forouzan | Motion Designer & Video Editor');
+ document.title=/\/work(?:-en)?\.html$/.test(location.pathname)?text('نمونه‌کارهای مرتضی فروزان','Selected work | Morteza Forouzan'):text('مرتضی فروزان | موشن دیزاین و تدوین','Morteza Forouzan | Motion Designer & Video Editor');
  const list=document.querySelector('#service-list');list.replaceChildren();for(const item of Object.values(services)){const article=document.createElement('article');article.className='service';article.innerHTML=`<div class="service-icon" aria-hidden="true">${item[4]}</div><h3>${item[lang==='fa'?0:1]}</h3><p>${item[lang==='fa'?2:3]}</p>`;list.append(article);}
  renderContacts();
  renderProjects();
 }
-document.querySelector('#language').addEventListener('click', () => transitionPage(() => {
+document.querySelector('#language').addEventListener('click', event => {
+ const localeLink=event.currentTarget;
+ if(localeLink.hasAttribute('data-locale-link')){
+  // Keep the active section when switching to the indexed alternate page.
+  if(location.hash)localeLink.href=new URL(localeLink.getAttribute('href'),location.href).pathname+location.hash;
+  return;
+ }
+ transitionPage(() => {
  languageTouched=true;
  lang = lang === 'fa' ? 'en' : 'fa';
  try{localStorage.setItem('mf-language',lang);}catch{}
@@ -353,7 +366,8 @@ document.querySelector('#language').addEventListener('click', () => transitionPa
  history.replaceState(null, '', url);
  render();
  resetRequestResult();
-}));
+ });
+});
 try { document.body.classList.toggle('dark', localStorage.getItem('mf-theme') === 'dark'); } catch {}
 document.querySelector('#theme').addEventListener('click', () => transitionPage(() => {
  document.body.classList.toggle('dark');

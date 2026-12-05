@@ -2,6 +2,13 @@
 (() => {
  const valid=value=>value==='fa'||value==='en';
  const query=new URLSearchParams(location.search).get('lang');
+ if(valid(window.__staticLanguage)){
+  // Canonical URLs always render their own language. Retain old ?lang= bookmarks.
+  const language=valid(query)?query:window.__staticLanguage;
+  window.__initialLanguage=language;
+  window.__languageReady=Promise.resolve(language);
+  return;
+ }
  let saved=null;try{saved=localStorage.getItem('mf-language');}catch{}
  const explicit=valid(query)?query:valid(saved)?saved:null;
  window.__initialLanguage=explicit||'fa';
