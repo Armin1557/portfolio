@@ -7,8 +7,8 @@ ORIGIN = 'https://forouzanwork.ir'
 NAMES = {'fa': 'مرتضی فروزان', 'en': 'Morteza Forouzan'}
 TITLES = {'fa': 'مرتضی فروزان | موشن دیزاین و تدوین', 'en': 'Morteza Forouzan | Motion Designer & Video Editor'}
 DESCRIPTIONS = {
-    'fa': 'پورتفولیوی مرتضی فروزان (Morteza Forouzan)، موشن دیزاینر و تدوینگر. نمونه‌کارهای موشن‌گرافیک، تدوین و طراحی گرافیک برای برندها را ببینید.',
-    'en': 'Portfolio of Morteza Forouzan, motion designer and video editor. Explore selected motion graphics, video editing and graphic design projects for brands.',
+    'fa': 'مرتضی فروزان، موشن دیزاینر و تدوینگر ویدئو. نمونه‌کارهای موشن گرافیک تبلیغاتی، تدوین ریلز اینستاگرام و طراحی گرافیک تبلیغاتی را ببینید.',
+    'en': 'Motion graphics, short-form video editing and graphic design for brands. See selected work by Morteza Forouzan, motion designer and video editor.',
 }
 HOME = {'fa': '/', 'en': '/en.html'}
 ALTERNATES = {'fa': '/', 'fa-IR': '/', 'en': '/en.html', 'x-default': '/en.html'}
