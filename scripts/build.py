@@ -55,8 +55,10 @@ for name,lang,full in [('index.html','fa',False),('en.html','en',False),('work.h
         website={'@type':'WebSite','@id':ORIGIN+'/#website','url':ORIGIN+'/','name':NAMES['en'],'alternateName':NAMES['fa'],'inLanguage':['fa','en']}
         entity={'@type':'Person','@id':ORIGIN+'/#person','name':NAMES[lang],'alternateName':NAMES['en' if lang=='fa' else 'fa'],'url':ORIGIN+'/','image':ORIGIN+'/assets/portrait.webp','jobTitle':'موشن دیزاینر و تدوینگر' if lang=='fa' else 'Motion Designer and Video Editor','sameAs':[content['contact'][k] for k in ('telegram','whatsapp','linkedin','instagram') if content.get('contact',{}).get(k)]}
         profile={'@type':'ProfilePage','@id':ORIGIN+HOME[lang]+'#profile','url':ORIGIN+HOME[lang],'name':TITLES[lang],'inLanguage':lang,'isPartOf':{'@id':ORIGIN+'/#website'},'mainEntity':entity}
-        schema={'@context':'https://schema.org','@graph':[website,profile]}
-        page=page.replace('</head>','<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('<', chr(92)+'u003c')+'</script></head>')
+        studio={'@type':'Organization','@id':ORIGIN+'/#shadow-studio','name':'Shadow Studio','alternateName':'شدو استودیو','url':ORIGIN+'/#studio','sameAs':[content['contact']['instagram']]}
+        entity['memberOf']={'@id':studio['@id']}
+        schema={'@context':'https://schema.org','@graph':[website,profile,studio]}
+        page=page.replace('</body>','<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('<', chr(92)+'u003c')+'</script></body>')
     data=json.dumps(content,ensure_ascii=False).replace('<', chr(92)+'u003c').replace('>', chr(92)+'u003e').replace('&', chr(92)+'u0026')
     page=page.replace('<script src=\"app.js', '<script>window.__assetMap='+'{}'+';window.__portfolioData='+data+';</script><script src=\"app.js')
     page=re.sub(r'<script src="locale\.js\?v=[a-f0-9]+" defer></script>',lambda _: '<script>'+locale+'</script>',page)

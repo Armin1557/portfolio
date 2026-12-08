@@ -15,7 +15,7 @@ def gallery(items,lang='fa'):
             sources=', '.join(html.escape(v['src'],quote=True)+' '+str(v['width'])+'w' for v in item.get('coverSources',[]))
             sizes='(max-width:1180px) calc(100vw - 40px), 1116px' if ratio>1.3 else '(max-width:680px) calc((100vw - 52px) / 2), (max-width:1180px) calc((100vw - 80px) / 3), 360px'
             media='<img src="'+src+'" srcset="'+sources+'" sizes="'+sizes+'" width="'+str(width)+'" height="'+str(height)+'" loading="lazy" decoding="async" draggable="false" alt="'+title+'">'
-        cards.append((ratio,'<article class="project-card" data-project-id="'+html.escape(str(item['id']),quote=True)+'" data-wide="'+str(ratio>1.3).lower()+'" style="--image-ratio:'+str(ratio)+(';--image-flex:'+str(ratio) if images else '')+'" aria-label="'+title+'">'+media+'</article>'))
+        cards.append((ratio,'<article id="project-'+html.escape(str(item['id']),quote=True)+'" class="project-card" data-project-id="'+html.escape(str(item['id']),quote=True)+'" data-wide="'+str(ratio>1.3).lower()+'" style="--image-ratio:'+str(ratio)+(';--image-flex:'+str(ratio) if images else '')+'" aria-label="'+title+'">'+media+'</article>'))
     if not images:
         return '<div class="gallery-batch fallback-grid">'+''.join(card for _,card in cards)+'</div>'
     rows=[]
@@ -41,7 +41,7 @@ def gallery(items,lang='fa'):
 
 def contacts(content,lang='fa'):
     cards=[]
-    for key,name,detail,caption in [('telegram','Telegram','@forouzan100','گفت‌وگو در تلگرام'),('whatsapp','WhatsApp','@forouzan100','گفت‌وگو در واتساپ'),('linkedin','LinkedIn','Morteza Forouzan','مسیر حرفه‌ای من'),('instagram','Instagram','@shadow.cre','اینستاگرام شدو استدیو')]:
+    for key,name,detail,caption in [('telegram','Telegram','@forouzan100','گفت‌وگو در تلگرام'),('whatsapp','WhatsApp','@forouzan100','گفت‌وگو در واتساپ'),('linkedin','LinkedIn','Morteza Forouzan','مسیر حرفه‌ای من'),('instagram','Instagram','@shadow.cre','اینستاگرام شدو استودیو')]:
         url=content.get('contact',{}).get(key,'')
         if not url.startswith(('https://','http://')):continue
         if lang=='en': caption={'telegram':'Chat on Telegram','whatsapp':'Chat on WhatsApp','linkedin':'My professional profile','instagram':'Shadow Studio on Instagram'}[key]

@@ -22,6 +22,18 @@ for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.htm
   for(const video of document.querySelectorAll('#video-projects video'))assert.equal(video.hasAttribute('controls'),false);
   assert.equal(document.querySelectorAll('#contact-links a').length,4);
   assert.equal(document.querySelectorAll('noscript').length,0);
+  // Project descriptions and links must work before JavaScript and after hydration.
+  assert.equal(document.querySelectorAll('.work-context').length,2);
+  for(const link of document.querySelectorAll('.work-context a')){
+   assert.ok(document.querySelector(link.getAttribute('href')),link.getAttribute('href'));
+  }
+  assert.equal(document.querySelectorAll('#about a[href="#studio"]').length,1);
+  assert.ok(!document.querySelector('#about p').textContent.includes('<a'));
+  for(const card of document.querySelectorAll('.project-card')){
+   assert.equal(card.id,'project-'+card.dataset.projectId);
+   if(name.includes('en'))assert.doesNotMatch(card.getAttribute('aria-label'),/[؀-ۿ]/);
+  }
+
   assert.equal(document.querySelectorAll('#service-list article').length,6);
   assert.equal(document.querySelectorAll('#service-list .service-icon svg').length,6);
   assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,true);
@@ -40,6 +52,14 @@ for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.htm
    assert.equal(document.querySelector('#more-projects a').getAttribute('href'),(en?'work-en.html':'work.html')+'#work');
    assert.equal(document.querySelector('link[rel=icon]').getAttribute('href'),'/assets/brand/icon-192.png');
    if(en)assert.match(document.querySelector('.intro').textContent,/Morteza Forouzan/);
+   const graph=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
+   const person=graph.find(e=>e['@type']==='ProfilePage').mainEntity;
+   const studio=graph.find(e=>e['@type']==='Organization');
+   assert.equal(person.memberOf['@id'],studio['@id']);
+   assert.equal(studio.name,'Shadow Studio');
+   assert.equal(studio.alternateName,'شدو استودیو');
+   assert.equal(studio.url,'https://forouzanwork.ir/#studio');
+
   }else assert.equal(document.querySelector('meta[name=robots]').getAttribute('content'),'noindex,follow');
  });
  test(name+' enhances existing images and videos without replacing their requests',async()=>{
@@ -56,6 +76,8 @@ for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.htm
   for(const node of contacts)assert.equal(node.isConnected,true);
   assert.equal(document.querySelectorAll('#projects article').length,images);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
+  for(const link of document.querySelectorAll('.work-context a'))assert.ok(document.querySelector(link.getAttribute('href')));
+  assert.equal(document.querySelectorAll('#about a[href="#studio"]').length,1);
   if(name==='index.html'||name==='en.html'){
    document.querySelector('#more-projects button').click();
    assert.equal(document.querySelectorAll('#projects article').length,16);

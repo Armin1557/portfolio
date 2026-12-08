@@ -262,6 +262,7 @@ function renderGallery(parent, items, isVideo, existingBatch=null) {
   const existing=existingCards.get(String(item.id));
   const card = existing || document.createElement('article');
   card.dataset.projectId=String(item.id);
+  card.id='project-'+String(item.id);
   card.className = 'project-card ' + (isVideo ? 'video-card' : 'image-card');
   card.setAttribute('aria-label', localized(item, 'title'));
   const cover = existing?.querySelector('img') || document.createElement('img');
@@ -501,7 +502,7 @@ function renderContacts() {
   { key: 'telegram', name: 'Telegram', detail: '@forouzan100', fa: 'گفت‌وگو در تلگرام', en: 'Message me on Telegram' },
   { key: 'whatsapp', name: 'WhatsApp', detail: contact.whatsappHandle || '@forouzan100', fa: 'گفت‌وگو در واتساپ', en: 'Message me on WhatsApp' },
   { key: 'linkedin', name: 'LinkedIn', detail: 'Morteza Forouzan', fa: 'مسیر حرفه‌ای من', en: 'My professional profile' },
-  { key: 'instagram', name: 'Instagram', detail: '@shadow.cre', fa: 'اینستاگرام شدو استدیو', en: 'Shadow Studio on Instagram' }
+  { key: 'instagram', name: 'Instagram', detail: '@shadow.cre', fa: 'اینستاگرام شدو استودیو', en: 'Shadow Studio on Instagram' }
  ];
  platforms.forEach(platform => {
   const url = safeUrl(contact[platform.key] || '');
