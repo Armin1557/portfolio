@@ -354,6 +354,8 @@ function render(){
 document.querySelector('#language').addEventListener('click', event => {
  const localeLink=event.currentTarget;
  if(localeLink.hasAttribute('data-locale-link')){
+  // Remember only a suggestion; canonical pages keep their own language.
+  try{localStorage.setItem('mf-language',lang==='fa'?'en':'fa');}catch{}
   // Keep the active section when switching to the indexed alternate page.
   if(location.hash)localeLink.href=new URL(localeLink.getAttribute('href'),location.href).pathname+location.hash;
   return;
@@ -566,37 +568,24 @@ requestForm.querySelector('button[type=submit]').disabled=false;
 document.querySelector('#form-unavailable').hidden=true;
 
 
-// A first-visit spotlight, dismissed by any click, tap or Escape.
+// A small, non-modal suggestion. Never captures focus or page clicks.
 function showLanguageGuide(){
- try{if(localStorage.getItem('mf-language-tour-v1'))return;}catch{}
+ try{if(localStorage.getItem('mf-language-hint-v2'))return;}catch{}
  const target=document.getElementById('language');
- const rect=target?.getBoundingClientRect?.();
- if(!rect?.width||document.getElementById('language-tour'))return;
- const tour=document.createElement('div');tour.id='language-tour';tour.className='language-tour';
- tour.tabIndex=-1;tour.setAttribute('role','dialog');tour.setAttribute('aria-modal','true');tour.setAttribute('aria-labelledby','language-tour-title');
- const hole=document.createElement('div');hole.className='language-tour-hole';hole.setAttribute('aria-hidden','true');
- const copy=document.createElement('div');copy.className='language-tour-copy';
- const title=document.createElement('strong');title.id='language-tour-title';title.textContent=text('با زبان خودت ببین.','Make yourself at home.');
- const description=document.createElement('p');description.textContent=text('از اینجا می‌تونی زبان سایت رو تغییر بدی.','Switch between English and فارسی right here.');
- const hint=document.createElement('span');hint.textContent=text('برای ادامه، هرجای صفحه بزن.','Click or tap anywhere to continue.');
- copy.append(title,description,hint);tour.append(hole,copy);
- function position(){
-  const r=target.getBoundingClientRect();const viewport=document.documentElement.clientWidth||window.innerWidth;
-  hole.style.left=(r.left-6)+'px';hole.style.top=(r.top-6)+'px';hole.style.width=(r.width+12)+'px';hole.style.height=(r.height+12)+'px';
-  const width=Math.min(300,viewport-32);copy.style.width=width+'px';copy.style.left=Math.max(16,Math.min(r.left+r.width/2-width/2,viewport-width-16))+'px';copy.style.top=(r.bottom+24)+'px';
- }
- function dismiss(){
-  try{localStorage.setItem('mf-language-tour-v1','1');}catch{}
-  document.body.classList.remove('language-tour-open');
-  window.removeEventListener('resize',position);window.removeEventListener('scroll',position);
-  tour.remove();target.focus?.({preventScroll:true});
- }
- tour.addEventListener('click',dismiss);
- tour.addEventListener('keydown',event=>{if(['Escape','Enter',' ','Tab'].includes(event.key)){event.preventDefault();dismiss();}});
- document.body.append(tour);document.body.classList.add('language-tour-open');position();tour.focus?.({preventScroll:true});
- window.addEventListener('resize',position);window.addEventListener('scroll',position,{passive:true});
+ if(!target||document.getElementById('language-tour'))return;
+ let preferred=null;try{preferred=localStorage.getItem('mf-language');}catch{}
+ if(preferred!=='fa'&&preferred!=='en')preferred=typeof navigator!=='undefined'&&/^fa(?:-|$)/i.test(navigator.language||'')?'fa':'en';
+ const english=preferred==='en';
+ const tour=document.createElement('aside');tour.id='language-tour';tour.className='language-hint';
+ tour.lang=english?'en':'fa';tour.dir=english?'ltr':'rtl';tour.setAttribute('aria-label',english?'Language suggestion':'پیشنهاد زبان');
+ const copy=document.createElement('span');copy.textContent=english?'Prefer English? Choose a language; this page stays in Persian.':'زبان دلخواهت رو از اینجا انتخاب کن.';
+ if(lang==='en')copy.textContent=english?'You can switch languages here.':'نسخهٔ فارسی هم در دسترسه.';
+ const link=document.createElement('a');link.textContent=lang==='fa'?'English':'فارسی';link.href=target.getAttribute('href');link.hreflang=lang==='fa'?'en':'fa';
+ link.addEventListener('click',()=>{if(location.hash)link.href=new URL(link.getAttribute('href'),location.href).pathname+location.hash;try{localStorage.setItem('mf-language',lang==='fa'?'en':'fa');}catch{}});
+ const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label',english?'Dismiss language suggestion':'بستن پیشنهاد زبان');
+ function dismiss(){try{localStorage.setItem('mf-language-hint-v2','1');}catch{}tour.remove();}
+ close.addEventListener('click',dismiss);
+ tour.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();dismiss();target.focus?.({preventScroll:true});}});
+ tour.append(copy,link,close);document.querySelector('.header').after(tour);
 }
-Promise.resolve(window.__languageReady||lang).then(resolved=>{
- if(!languageTouched&&(resolved==='fa'||resolved==='en')&&resolved!==lang){lang=resolved;render();}
- showLanguageGuide();
-});
+Promise.resolve(window.__languageReady||lang).then(()=>showLanguageGuide());
