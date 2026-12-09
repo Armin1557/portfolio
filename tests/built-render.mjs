@@ -22,11 +22,10 @@ for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.htm
   for(const video of document.querySelectorAll('#video-projects video'))assert.equal(video.hasAttribute('controls'),false);
   assert.equal(document.querySelectorAll('#contact-links a').length,4);
   assert.equal(document.querySelectorAll('noscript').length,0);
-  // Project descriptions and links must work before JavaScript and after hydration.
-  assert.equal(document.querySelectorAll('.work-context').length,2);
-  for(const link of document.querySelectorAll('.work-context a')){
-   assert.ok(document.querySelector(link.getAttribute('href')),link.getAttribute('href'));
-  }
+  // Gallery headings lead directly to artwork; project anchors remain available.
+  assert.equal(document.querySelectorAll('.work-context').length,0);
+  assert.equal(document.querySelector('#projects').previousElementSibling.className,'section-head');
+  assert.equal(document.querySelector('#video-projects').previousElementSibling.className,'section-head');
   assert.equal(document.querySelectorAll('#about a[href="#studio"]').length,1);
   assert.ok(!document.querySelector('#about p').textContent.includes('<a'));
   for(const card of document.querySelectorAll('.project-card')){
@@ -76,7 +75,6 @@ for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.htm
   for(const node of contacts)assert.equal(node.isConnected,true);
   assert.equal(document.querySelectorAll('#projects article').length,images);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
-  for(const link of document.querySelectorAll('.work-context a'))assert.ok(document.querySelector(link.getAttribute('href')));
   assert.equal(document.querySelectorAll('#about a[href="#studio"]').length,1);
   if(name==='index.html'||name==='en.html'){
    document.querySelector('#more-projects button').click();

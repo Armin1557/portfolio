@@ -124,5 +124,3 @@ main,.wrap,.hero-copy,.portrait-stage,.request-grid,.editor-grid,.skill-grid,.ai
 
 .controls a#language{display:inline-grid;place-items:center;text-decoration:none}
 
-/* Project context shares the gallery layout in both language editions. */
-.work-context{margin:0 0 28px}.work-context a{color:var(--blue);text-decoration:underline;text-underline-offset:4px}
