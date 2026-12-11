@@ -55,6 +55,15 @@ for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.htm
    const person=graph.find(e=>e['@type']==='ProfilePage').mainEntity;
    const studio=graph.find(e=>e['@type']==='Organization');
    assert.equal(person.memberOf['@id'],studio['@id']);
+   assert.deepEqual(person.sameAs,[
+    'https://t.me/forouzan100',
+    'https://wa.me/forouzan100',
+    'https://www.linkedin.com/in/morteza-forozan-723902269'
+   ]);
+   assert.deepEqual(studio.sameAs,['https://instagram.com/shadow.cre']);
+   assert.ok(!person.sameAs.includes(studio.sameAs[0]));
+   assert.equal(document.querySelector('#studio .studio-instagram').getAttribute('href'),'https://www.instagram.com/shadow.cre/');
+
    assert.equal(studio.name,'Shadow Studio');
    assert.equal(studio.alternateName,'شدو استودیو');
    assert.equal(studio.url,'https://forouzanwork.ir/#studio');
