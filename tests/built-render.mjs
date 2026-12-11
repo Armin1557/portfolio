@@ -12,9 +12,25 @@ function start(window,name){
  const ctx=vm.createContext({window,document:window.document,location:new URL('https://forouzanwork.ir/'+(name==='index.html'?'':name)),URL,URLSearchParams,crypto:webcrypto,localStorage:{getItem(){return null;}},history:{replaceState(){}},ResizeObserver:observer,IntersectionObserver:observer,requestAnimationFrame(){},setTimeout,clearTimeout,FormData,Blob,AbortController,fetch:async()=>({ok:true,text:async()=>'loc=IR\n'})});
  for(const script of window.document.querySelectorAll('script:not([type])'))vm.runInContext(script.textContent,ctx);
 }
+
+function assertCareerDates(document,name){
+ const english=name==='en.html'||name==='work-en.html';
+ const expected=english?[
+  'Oct 2025 – Oct 2026','Jun 2025 – Oct 2025','Mar 2024 – Jun 2025',
+  'Jun 2023 – Mar 2024','Mar 2021 – Jun 2023','Mar 2020 – Mar 2021'
+ ]:[
+  'آبان ۱۴۰۴ تا آبان ۱۴۰۵','تیر ۱۴۰۴ تا آبان ۱۴۰۴','فروردین ۱۴۰۳ تا تیر ۱۴۰۴',
+  'تیر ۱۴۰۲ تا فروردین ۱۴۰۳','فروردین ۱۴۰۰ تا تیر ۱۴۰۲','فروردین ۱۳۹۹ تا فروردین ۱۴۰۰'
+ ];
+ const actual=[...document.querySelectorAll('.career-item')].map(item=>(item.querySelector('.career-range')||item.querySelector('.career-date')).textContent.trim());
+ assert.deepEqual(actual,expected);
+ if(english)assert.doesNotMatch(document.querySelector('#experience').textContent,/\bSH\b|Farvardin|Tir 14|Aban 14/);
+}
+
 for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.html',16,6],['work-en.html',16,6]]){
  test(name+' displays work and contacts even when all scripts are unavailable',async()=>{
   const {document}=await built(name);
+  assertCareerDates(document,name);
   assert.equal(document.querySelectorAll('#projects article').length,images);
   assert.match(document.querySelector('#projects img').getAttribute('sizes'),/360px$/);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
@@ -75,6 +91,7 @@ for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.htm
   const original=[...document.querySelectorAll('#projects img,#video-projects video')];
   const contacts=[...document.querySelectorAll('#contact-links a')];
   start(window,name);
+  assertCareerDates(document,name);
   assert.equal(document.querySelectorAll('#service-list .service-icon svg').length,6);
   assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,false);
   for(const node of original)assert.equal(node.isConnected,true);
