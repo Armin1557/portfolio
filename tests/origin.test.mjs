@@ -8,7 +8,7 @@ test('cache public successes while keeping admin and live content uncached', asy
   for (const [path,ttl,browser] of [
    ['/',60,'no-cache'],
    ['/style.css?v='+'a'.repeat(40),86400,'immutable'],
-   ['/assets/fonts/Ravi-Regular.5fb9386766.woff2',86400,'immutable'],
+   ['/assets/fonts/example.0123456789.woff2',86400,'immutable'],
    ['/assets/portrait.webp',3600,'max-age=3600'],
    ['/content.json',0,'no-store'],['/deployment.json',0,'no-store']
   ]) {

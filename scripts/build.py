@@ -11,9 +11,9 @@ shutil.copytree(root/'assets',out/'assets')
 shutil.copy2(root/'assets/brand/favicon.ico',out/'favicon.ico')
 commit=os.environ.get('CF_PAGES_COMMIT_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
 css=(root/'style.css').read_text()
-# Fonts stay local, cacheable and non-blocking; never copy 5 font files into HTML.
-font_css=''.join(re.findall(r'@font-face\{[^}]+\}',css))
-css=re.sub(r'@font-face\{[^}]+\}','',css)
+# Ravi is resolved only from fonts installed on the visitor's system.
+# Reject accidental reintroduction of downloadable font assets.
+assert not any(p.suffix.lower() in {'.ttf','.otf','.woff','.woff2'} for p in (root/'assets').rglob('*'))
 locale=(root/'locale.js').read_text()
 assert '</script' not in locale.lower()
 app=(root/'app.js').read_text()
@@ -66,7 +66,6 @@ for name,lang,full in [('index.html','fa',False),('en.html','en',False),('work.h
     # Inline styling and script keep first rendering independent of extra requests.
     page=re.sub(r'<link rel="preload"[^>]*as="font"[^>]*>','',page)
     page=re.sub(r'<link rel="stylesheet" href="style\.css\?v=[a-f0-9]+">',lambda _: '<style>'+css+'</style>',page)
-    page=page.replace('</body>','<style id="local-fonts">'+font_css+'</style></body>')
     (out/name).write_text(page)
 (out/'deployment.json').write_text(json.dumps({'commit':commit}))
 print('Static assets ready in dist/')
