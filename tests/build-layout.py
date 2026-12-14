@@ -12,7 +12,9 @@ for name in ('index.html', 'en.html', 'work.html', 'work-en.html'):
     assert b'as="font"' not in page
     assert page.count(b'@font-face') == 1
     assert b'font-weight:100 900' in page
-    assert b'font-family:Ravi,Estedad,Tahoma,Arial,sans-serif' in page
+    assert b'font-family:Estedad,Tahoma,Arial,sans-serif' in page
+    assert b'font-family:Ravi' not in page
+    assert b'html[lang=en] body{font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif}' in page
     if name in ('index.html','en.html'):
         assert len(page)<185_000, ('public HTML is too large',len(page))
         assert (b'data-prerendered="fa"' if name=='index.html' else b'data-prerendered="en"') in page
