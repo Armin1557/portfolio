@@ -14,4 +14,4 @@ Social icons (Telegram, WhatsApp, LinkedIn and Instagram) are from Simple Icons 
 
 ## Persian fallback font
 
-Estedad v8.5 by the Estedad Project Authors, distributed unmodified under SIL OFL 1.1. Source and SHA-256: assets/fonts/README.md. Full license: assets/fonts/OFL-Estedad.txt. Ravi is used only if installed on the visitor’s device; no Ravi font is hosted.
+Estedad v8.5 by the Estedad Project Authors, distributed unmodified under SIL OFL 1.1. Source and SHA-256: assets/fonts/README.md. Full license: assets/fonts/OFL-Estedad.txt. No Ravi font is hosted.

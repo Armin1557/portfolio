@@ -11,12 +11,9 @@ shutil.copytree(root/'assets',out/'assets')
 shutil.copy2(root/'assets/brand/favicon.ico',out/'favicon.ico')
 commit=os.environ.get('CF_PAGES_COMMIT_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
 css=(root/'style.css').read_text()
-# Only the unmodified OFL-licensed fallback may be published. Ravi stays local.
-font_files=[p.relative_to(root).as_posix() for p in (root/'assets').rglob('*') if p.suffix.lower() in {'.ttf','.otf','.woff','.woff2'}]
-assert font_files == ['assets/fonts/Estedad-variable.woff2']
-assert (root/'assets/fonts/OFL-Estedad.txt').exists()
-import hashlib
-assert hashlib.sha256((root/'assets/fonts/Estedad-variable.woff2').read_bytes()).hexdigest() == '18a2278ad5c9c2f60e034270ea2d5856d04c4e984e47c65483aa63b41e3c5a1e'
+# Permit only the approved OFL binaries (desktop variable and iOS static faces).
+from font_assets import verify_fonts
+verify_fonts(root, allowlist_file_types={'.ttf','.otf','.woff','.woff2'})
 locale=(root/'locale.js').read_text()
 assert '</script' not in locale.lower()
 app=(root/'app.js').read_text()
