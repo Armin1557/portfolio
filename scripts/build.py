@@ -11,9 +11,10 @@ shutil.copytree(root/'assets',out/'assets')
 shutil.copy2(root/'assets/brand/favicon.ico',out/'favicon.ico')
 commit=os.environ.get('CF_PAGES_COMMIT_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
 css=(root/'style.css').read_text()
-# Ravi is resolved only from fonts installed on the visitor's system.
-# Reject accidental reintroduction of downloadable font assets.
-assert not any(p.suffix.lower() in {'.ttf','.otf','.woff','.woff2'} for p in (root/'assets').rglob('*'))
+# Only the unmodified OFL-licensed fallback may be published. Ravi stays local.
+font_files=[p.relative_to(root).as_posix() for p in (root/'assets').rglob('*') if p.suffix.lower() in {'.ttf','.otf','.woff','.woff2'}]
+assert font_files == ['assets/fonts/Vazirmatn-33.003-variable.woff2']
+assert (root/'assets/fonts/OFL-Vazirmatn.txt').exists()
 locale=(root/'locale.js').read_text()
 assert '</script' not in locale.lower()
 app=(root/'app.js').read_text()

@@ -6,15 +6,17 @@ for name in ('index.html', 'en.html', 'work.html', 'work-en.html'):
     assert body < 48_000, (name, 'visible content delayed by a large head', body)
     assert page.index(b'<main') > body
     assert b'data:font/woff2;base64,' not in page
-    assert b'assets/fonts/' not in page
+    assert b'assets/fonts/Vazirmatn-33.003-variable.woff2' in page
+    assert b'assets/fonts/Ravi' not in page
     assert b'as="font"' not in page
-    assert b'@font-face' not in page
-    assert b'font-family:Ravi,Tahoma,Arial,sans-serif' in page
+    assert page.count(b'@font-face') == 1
+    assert b'font-weight:100 900' in page
+    assert b'font-family:Ravi,Vazirmatn,Tahoma,Arial,sans-serif' in page
     if name in ('index.html','en.html'):
         assert len(page)<185_000, ('public HTML is too large',len(page))
         assert (b'data-prerendered="fa"' if name=='index.html' else b'data-prerendered="en"') in page
         assert b'<noscript>' not in page
-    print(name, 'visible content begins after', body, 'bytes; no downloadable fonts')
+    print(name, 'visible content begins after', body, 'bytes; one licensed variable fallback, no Ravi downloads')
 
 assert not any((Path(__file__).resolve().parents[1]/'dist'/p).exists() for p in ['admin','admin.html','editor.js','admin-auth.js'])
 
@@ -28,7 +30,12 @@ assert (out/'favicon.ico').read_bytes().startswith(b'\x00\x00\x01\x00')
 import subprocess
 subprocess.run(['node','--test','tests/built-render.mjs'],cwd=Path(__file__).resolve().parents[1],check=True)
 
-# Check both shipped files and standalone CSS, beyond the rendered pages.
-assert not any(p.suffix.lower() in {'.ttf','.otf','.woff','.woff2','.zip'} for p in out.rglob('*'))
-assert b'assets/fonts/' not in (out/'style.css').read_bytes()
-assert b'@font-face' not in (out/'style.css').read_bytes()
+# Permit only the licensed fallback, never commercial or renamed font binaries.
+import hashlib
+fonts=[p for p in out.rglob('*') if p.suffix.lower() in {'.ttf','.otf','.woff','.woff2','.zip'}]
+assert [p.relative_to(out).as_posix() for p in fonts] == ['assets/fonts/Vazirmatn-33.003-variable.woff2']
+assert hashlib.sha256(fonts[0].read_bytes()).hexdigest() == '4e3fa217d38fdafc1fea4414ceb58ca5e662cf0ab5fa735a8c8c20e8b42cad92'
+assert fonts[0].read_bytes().startswith(b'wOF2')
+assert b'SIL OPEN FONT LICENSE Version 1.1' in (out/'assets/fonts/OFL-Vazirmatn.txt').read_bytes()
+css=(out/'style.css').read_bytes()
+assert css.count(b'@font-face') == 1 and b'assets/fonts/Ravi' not in css
