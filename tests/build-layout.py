@@ -6,12 +6,13 @@ for name in ('index.html', 'en.html', 'work.html', 'work-en.html'):
     assert body < 48_000, (name, 'visible content delayed by a large head', body)
     assert page.index(b'<main') > body
     assert b'data:font/woff2;base64,' not in page
-    assert b'assets/fonts/Vazirmatn-33.003-variable.woff2' in page
+    assert b'assets/fonts/Estedad-variable.woff2' in page
     assert b'assets/fonts/Ravi' not in page
+    assert b'Vazirmatn' not in page and b'assets/fonts/Post' not in page
     assert b'as="font"' not in page
     assert page.count(b'@font-face') == 1
     assert b'font-weight:100 900' in page
-    assert b'font-family:Ravi,Vazirmatn,Tahoma,Arial,sans-serif' in page
+    assert b'font-family:Ravi,Estedad,Tahoma,Arial,sans-serif' in page
     if name in ('index.html','en.html'):
         assert len(page)<185_000, ('public HTML is too large',len(page))
         assert (b'data-prerendered="fa"' if name=='index.html' else b'data-prerendered="en"') in page
@@ -33,9 +34,9 @@ subprocess.run(['node','--test','tests/built-render.mjs'],cwd=Path(__file__).res
 # Permit only the licensed fallback, never commercial or renamed font binaries.
 import hashlib
 fonts=[p for p in out.rglob('*') if p.suffix.lower() in {'.ttf','.otf','.woff','.woff2','.zip'}]
-assert [p.relative_to(out).as_posix() for p in fonts] == ['assets/fonts/Vazirmatn-33.003-variable.woff2']
-assert hashlib.sha256(fonts[0].read_bytes()).hexdigest() == '4e3fa217d38fdafc1fea4414ceb58ca5e662cf0ab5fa735a8c8c20e8b42cad92'
+assert [p.relative_to(out).as_posix() for p in fonts] == ['assets/fonts/Estedad-variable.woff2']
+assert hashlib.sha256(fonts[0].read_bytes()).hexdigest() == '18a2278ad5c9c2f60e034270ea2d5856d04c4e984e47c65483aa63b41e3c5a1e'
 assert fonts[0].read_bytes().startswith(b'wOF2')
-assert b'SIL OPEN FONT LICENSE Version 1.1' in (out/'assets/fonts/OFL-Vazirmatn.txt').read_bytes()
+assert b'SIL OPEN FONT LICENSE Version 1.1' in (out/'assets/fonts/OFL-Estedad.txt').read_bytes()
 css=(out/'style.css').read_bytes()
 assert css.count(b'@font-face') == 1 and b'assets/fonts/Ravi' not in css
