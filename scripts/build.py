@@ -10,7 +10,13 @@ for name in ['index.html','site.webmanifest','style.css','app.js','content.json'
 shutil.copytree(root/'assets',out/'assets')
 shutil.copy2(root/'assets/brand/favicon.ico',out/'favicon.ico')
 commit=os.environ.get('CF_PAGES_COMMIT_SHA') or subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip()
-css=(root/'style.css').read_text()
+def compact_css(source):
+    return re.sub(r'/\*.*?\*/', '', source, flags=re.S).replace('\n','')
+
+css=compact_css((root/'style.css').read_text())
+collaboration=compact_css((root/'assets/collaboration-v2.css').read_text())
+# Match the CSS face selection. Never request all three faces or preload on English pages.
+font_hint="""<script type="text/javascript">(()=>{const touch=CSS.supports('-webkit-touch-callout','none')||matchMedia('(hover:none) and (pointer:coarse)').matches;for(const face of touch?['Regular','Bold']:['variable']){const l=document.createElement('link');l.rel='preload';l.as='font';l.type='font/woff2';l.crossOrigin='anonymous';l.href='assets/fonts/Estedad-fa-'+face+'.woff2';document.head.append(l)}})()</script>"""
 # Permit only the approved OFL binaries (desktop variable and iOS static faces).
 from font_assets import verify_fonts
 verify_fonts(root, allowlist_file_types={'.ttf','.otf','.woff','.woff2'})
@@ -64,7 +70,15 @@ for name,lang,full in [('index.html','fa',False),('en.html','en',False),('work.h
     page=re.sub(r'<script src="locale\.js\?v=[a-f0-9]+" defer></script>',lambda _: '<script>'+locale+'</script>',page)
     page=re.sub(r'<script src="app\.js\?v=[a-f0-9]+" defer></script>',lambda _: '<script>'+app+'</script>',page)
     # Inline styling and script keep first rendering independent of extra requests.
-    page=re.sub(r'<link rel="preload"[^>]*as="font"[^>]*>','',page)
+    # The canonical pages already contain the selected translation.
+    # Drop duplicate strings before injecting the stylesheet.
+    page=re.sub(r' data-(?:fa|en)="[^"]*"', '', page)
+    page=page.replace('<link rel="stylesheet" href="assets/collaboration-v2.css">','')
+    page=page.replace('<section id="process"', '<style>'+collaboration+'</style><section id="process"',1)
+    if lang=='fa':
+        page=page.replace('<meta name="description"',font_hint+'<meta name="description"',1)
+    page=page.replace('<video src=', '<video loading="lazy" src=')
+    page=page.replace('<img src="assets/optimized/', '<img fetchpriority="low" src="assets/optimized/')
     page=re.sub(r'<link rel="stylesheet" href="style\.css\?v=[a-f0-9]+">',lambda _: '<style>'+css+'</style>',page)
     (out/name).write_text(page)
 (out/'deployment.json').write_text(json.dumps({'commit':commit}))

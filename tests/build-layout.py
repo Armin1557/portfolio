@@ -6,15 +6,21 @@ for name in ('index.html', 'en.html', 'work.html', 'work-en.html'):
     assert body < 48_000, (name, 'visible content delayed by a large head', body)
     assert page.index(b'<main') > body
     assert b'data:font/woff2;base64,' not in page
-    assert b'assets/fonts/Estedad-variable.woff2' in page
+    assert b'assets/fonts/Estedad-fa-variable.woff2' in page
     assert b'assets/fonts/Ravi' not in page
     assert b'Vazirmatn' not in page and b'assets/fonts/Post' not in page
-    assert b'as="font"' not in page
+    hint = b"l.as='font'"
+    if name in ('index.html','work.html'):
+        assert page.index(hint) < 1500 and b"l.crossOrigin='anonymous'" in page[:1500]
+    else:
+        assert hint not in page
+    assert b'assets/collaboration-v2.css' not in page[:body]
+    assert b'.stage-top' in page[body:]
     assert page.count(b'@font-face') == 3
     assert b'@supports (-webkit-touch-callout:none)' in page
     assert b'--persian-font:EstedadStatic' in page
     for face in (b'Regular', b'Bold'):
-        assert b'assets/fonts/Estedad-'+face+b'.woff2' in page
+        assert b'assets/fonts/Estedad-fa-'+face+b'.woff2' in page
     assert b'font-weight:100 900' in page
     assert b'font-family:var(--persian-font),Tahoma,Arial,sans-serif' in page
     assert b'font-family:Ravi' not in page

@@ -10,3 +10,9 @@ License: OFL-Estedad.txt (SIL OFL 1.1).
 
 Safari/iOS also uses the original Regular and Bold static WOFF2 fonts
 from the same upstream revision. The pinned checksums are in scripts/font_assets.py.
+
+Estedad-fa-* are local OFL subsets for this portfolio, created from the
+corresponding originals with FontTools. They retain Persian shaping,
+Latin basic text, punctuation, digits and layout features, without hinting.
+The static faces are used on touch screens and iOS. The original files
+remain available to regenerate the subsets. See scripts/subset_fonts.py.
