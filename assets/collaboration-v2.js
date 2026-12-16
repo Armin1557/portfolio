@@ -46,7 +46,7 @@
  let current=0,deckTimer=0,deckVisible=!('IntersectionObserver' in window),hovered=false,dragging=false;
  function deckSync(){
    clearTimeout(deckTimer);
-   if(deckVisible&&!document.hidden&&!reduced.matches&&!hovered&&!dragging&&!deck.parentElement.contains(document.activeElement)&&!document.querySelector('.feedback-lightbox[open]')){
+   if(deckVisible&&!document.hidden&&!reduced.matches&&!hovered&&!dragging&&!deck.parentElement.contains(document.activeElement)){
      deckTimer=setTimeout(()=>show(current+1,true),6000);
    }
  }
@@ -61,26 +61,10 @@
      v.style.setProperty('--alpha',pos===0?1:Math.abs(pos)===1?.59:0);
      v.style.setProperty('--z',3-Math.abs(pos));
      v.setAttribute('aria-hidden',pos!==0);
-     v.tabIndex=pos===0?0:-1;
      picks[i].setAttribute('aria-current',pos===0);
    });
    deckSync();
  }
- const lightbox=document.querySelector('.feedback-lightbox');
- let opener=null;
- function openReview(card){
-   if(!lightbox?.showModal)return;
-   opener=card;
-   const image=card.querySelector('.feedback-image'),full=lightbox.querySelector('.feedback-full');
-   full.src=image.src;full.alt=image.alt;
-   lightbox.showModal();deckSync();
- }
- lightbox?.querySelector('.feedback-close').addEventListener('click',()=>lightbox.close());
- lightbox?.addEventListener('close',()=>{opener?.focus({preventScroll:true});deckSync()});
- lightbox?.addEventListener('click',e=>{if(e.target===lightbox){const r=lightbox.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)lightbox.close()}});
- voices.forEach(card=>card.addEventListener('keydown',e=>{
-   if((e.key==='Enter'||e.key===' ')&&voices.indexOf(card)===current){e.preventDefault();openReview(card)}
- }));
  deck.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){hovered=true;deckSync()}});
  deck.addEventListener('pointerleave',()=>{hovered=false;deckSync()});
  deck.parentElement.addEventListener('focusin',deckSync);
@@ -102,7 +86,7 @@
    let down=null;
    el.addEventListener('pointerdown',e=>{
      if(e.button!==0||!e.isPrimary||e.target.closest('button,a'))return;
-     down={x:e.clientX,y:e.clientY,id:e.pointerId,card:e.target.closest('.voice'),image:!!e.target.closest('.feedback-image')};
+     down={x:e.clientX,y:e.clientY,id:e.pointerId};
      if(isDeck){dragging=true;deckSync()}
      el.setPointerCapture(e.pointerId);
    });
@@ -115,7 +99,7 @@
    });
    function finish(e){
      if(!down||down.id!==e.pointerId)return;
-     const {x,y,card,image}=down;down=null;
+     const {x,y}=down;down=null;
      if(isDeck){dragging=false;deckSync()}
      const dx=e.clientX-x,dy=e.clientY-y;
      el.classList.remove('dragging');el.style.removeProperty('--drag');
@@ -123,9 +107,6 @@
      if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.25){
        const step=-Math.sign(dx)*dir();
        if(isDeck)show(current+step);else manual(at+step);
-     }else if(card&&Math.abs(dx)<6&&Math.abs(dy)<6){
-       if(voices.indexOf(card)===current&&image)openReview(card);
-       else show(voices.indexOf(card));
      }
    }
    for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,finish);
