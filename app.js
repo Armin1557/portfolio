@@ -589,3 +589,46 @@ function showLanguageGuide(){
  tour.append(copy,link,close);document.querySelector('.header').after(tour);
 }
 Promise.resolve(window.__languageReady||lang).then(()=>showLanguageGuide());
+
+// Ease discrete mouse-wheel steps without changing native touch scrolling.
+(()=>{
+ if(typeof window==='undefined'||!('onwheel' in window)||typeof requestAnimationFrame!=='function')return;
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const coarse=matchMedia('(pointer:coarse)');
+ let frame=0,target=0,last=0,command=0;
+ function stop(){cancelAnimationFrame(frame);frame=0}
+ function tick(now){
+   const dt=Math.min(40,now-last||16);last=now;
+   const y=window.scrollY,distance=target-y;
+   const next=Math.abs(distance)<.6?target:y+distance*(1-Math.exp(-dt/95));
+   command=next;window.scrollTo({top:next,behavior:'instant'});
+   if(Math.abs(target-next)>.6)frame=requestAnimationFrame(tick);
+   else frame=0;
+ }
+ window.addEventListener('wheel',event=>{
+   if(event.defaultPrevented||!event.cancelable||event.ctrlKey||event.metaKey||coarse.matches||reduced.matches||document.querySelector('dialog[open]'))return;
+   // Small pixel deltas carry the trackpad's own momentum.
+   if(event.deltaMode===0&&(Math.abs(event.deltaY)<35||!Number.isInteger(event.deltaY))){stop();return}
+   if(Math.abs(event.deltaX)>Math.abs(event.deltaY))return;
+   const delta=event.deltaY*(event.deltaMode===1?20:event.deltaMode===2?innerHeight:1);
+   for(const node of event.composedPath()){
+     if(node===document.body||node===document.documentElement)break;
+     if(node.nodeType!==1)continue;
+     if(node.matches('input,textarea,select,[contenteditable="true"]'))return;
+     if(node.scrollHeight>node.clientHeight&&/auto|scroll/.test(getComputedStyle(node).overflowY)){
+       if(delta<0&&node.scrollTop>0||delta>0&&node.scrollTop+node.clientHeight<node.scrollHeight)return;
+     }
+   }
+   const max=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+   if(max===0)return;
+   if(!frame)target=window.scrollY;
+   target=Math.max(0,Math.min(max,target+Math.max(-innerHeight*.65,Math.min(innerHeight*.65,delta))*.85));
+   if(target===window.scrollY&&!frame)return;
+   event.preventDefault();
+   if(!frame){last=performance.now();frame=requestAnimationFrame(tick)}
+ },{passive:false});
+ for(const name of ['pointerdown','touchstart','keydown'])window.addEventListener(name,stop,{passive:true});
+ window.addEventListener('scroll',()=>{if(frame&&Math.abs(window.scrollY-command)>3)stop()},{passive:true});
+ reduced.addEventListener?.('change',stop);coarse.addEventListener?.('change',stop);
+ document.addEventListener('visibilitychange',stop);
+})();
