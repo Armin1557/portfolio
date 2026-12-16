@@ -166,3 +166,23 @@
 .stage:not([data-at]) .rail,.deck:not([aria-live])+.pager,.reach:not(.ready){visibility:hidden}
 .deck:not([aria-live]){display:flex;flex-wrap:wrap;justify-content:center;gap:12px;mask-image:none}
 .deck:not([aria-live]) .voice{height:auto}
+
+/* Uploaded review cards keep their original aspect ratio and lettering. */
+.feedback-deck{--card:min(74vw,760px)}
+.mx .feedback-card{padding:10px;border-radius:28px;gap:0;justify-content:flex-start;overflow:hidden}
+.feedback-image{display:block;width:100%;height:auto;aspect-ratio:2/1;object-fit:contain;background:#fff;border-radius:20px;cursor:zoom-in}
+.feedback-caption{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 4px;min-height:44px}
+.feedback-caption>span{font:500 13px/1.5 system-ui,sans-serif;color:var(--muted)}
+.mx .feedback-expand{padding:6px 12px;border-radius:20px;background:#0969ff0e;color:#0969ff;font-size:13px;font-weight:600;white-space:nowrap;transition:background .25s,transform .25s}
+.mx .feedback-expand:hover{background:#0969ff20;transform:translateY(-1px)}
+.dark .mx .feedback-expand{color:#92bfff;background:#0969ff25}
+.feedback-lightbox{width:min(1140px,96vw);max-width:96vw;max-height:92dvh;border:1px solid var(--line);border-radius:26px;padding:12px;background:var(--surface,#fff);color:inherit;box-shadow:0 24px 100px #0005}
+.feedback-lightbox[open]{animation:feedback-enter .34s cubic-bezier(.2,.82,.22,1)}
+.feedback-lightbox::backdrop{background:#08142bcc;backdrop-filter:blur(12px)}
+.feedback-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:3px 4px 14px;font-size:14px}
+.feedback-close{border:1px solid var(--line);border-radius:18px;padding:7px 18px;font:inherit;color:inherit;background:var(--surface,#fff);cursor:pointer}
+.feedback-full{display:block;width:100%;height:auto;border-radius:16px;background:#fff}
+.feedback-close:focus-visible{outline:3px solid #0969ff;outline-offset:2px}
+@keyframes feedback-enter{from{opacity:0;transform:translateY(15px) scale(.97)}to{opacity:1;transform:none}}
+@media(max-width:680px){.feedback-deck{--card:88vw}.mx .feedback-card{padding:7px;border-radius:23px}.feedback-image{border-radius:17px}.feedback-caption{padding:9px 5px 3px;gap:5px}.feedback-caption>span{font-size:11px}.mx .feedback-expand{font-size:12px;padding:7px 10px}.feedback-lightbox{padding:9px;border-radius:22px}.feedback-toolbar{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.feedback-lightbox[open]{animation:none}}

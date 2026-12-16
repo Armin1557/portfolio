@@ -54,9 +54,23 @@
      v.style.setProperty('--alpha',pos===0?1:Math.abs(pos)===1?.59:0);
      v.style.setProperty('--z',3-Math.abs(pos));
      v.setAttribute('aria-hidden',pos!==0);
+     v.querySelectorAll('button').forEach(button=>button.tabIndex=pos===0?0:-1);
      picks[i].setAttribute('aria-current',pos===0);
    });
  }
+ const lightbox=document.querySelector('.feedback-lightbox');
+ let opener=null;
+ function openReview(card){
+   if(!lightbox?.showModal)return;
+   opener=card.querySelector('.feedback-expand');
+   const image=card.querySelector('.feedback-image'),full=lightbox.querySelector('.feedback-full');
+   full.src=image.src;full.alt=image.alt;
+   lightbox.showModal();
+ }
+ lightbox?.querySelector('.feedback-close').addEventListener('click',()=>lightbox.close());
+ lightbox?.addEventListener('close',()=>opener?.focus({preventScroll:true}));
+ lightbox?.addEventListener('click',e=>{if(e.target===lightbox){const r=lightbox.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)lightbox.close()}});
+ voices.forEach(card=>card.querySelector('.feedback-expand')?.addEventListener('click',()=>openReview(card)));
  deck.setAttribute('aria-live','polite');
  picks.forEach((el,i)=>el.addEventListener('click',()=>show(i)));
  document.querySelector('.pager .prev').addEventListener('click',()=>show(current-1));
@@ -71,7 +85,7 @@
    let down=null;
    el.addEventListener('pointerdown',e=>{
      if(e.button!==0||!e.isPrimary||e.target.closest('button,a'))return;
-     down={x:e.clientX,y:e.clientY,id:e.pointerId,card:e.target.closest('.voice')};
+     down={x:e.clientX,y:e.clientY,id:e.pointerId,card:e.target.closest('.voice'),image:!!e.target.closest('.feedback-image')};
      el.setPointerCapture(e.pointerId);
    });
    el.addEventListener('pointermove',e=>{
@@ -83,14 +97,17 @@
    });
    function finish(e){
      if(!down||down.id!==e.pointerId)return;
-     const {x,y,card}=down;down=null;
+     const {x,y,card,image}=down;down=null;
      const dx=e.clientX-x,dy=e.clientY-y;
      el.classList.remove('dragging');el.style.removeProperty('--drag');
      if(e.type!=='pointerup')return;
      if(Math.abs(dx)>36&&Math.abs(dx)>Math.abs(dy)*1.25){
        const step=-Math.sign(dx)*dir();
        if(isDeck)show(current+step);else manual(at+step);
-     }else if(card&&Math.abs(dx)<6&&Math.abs(dy)<6)show(voices.indexOf(card));
+     }else if(card&&Math.abs(dx)<6&&Math.abs(dy)<6){
+       if(voices.indexOf(card)===current&&image)openReview(card);
+       else show(voices.indexOf(card));
+     }
    }
    for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,finish);
  }
