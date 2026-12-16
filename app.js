@@ -589,11 +589,3 @@ function showLanguageGuide(){
  tour.append(copy,link,close);document.querySelector('.header').after(tour);
 }
 Promise.resolve(window.__languageReady||lang).then(()=>showLanguageGuide());
-
-// Dismiss the quick-contact disclosure without interfering with its native toggle.
-const quickContact=document.getElementById('contact-float');
-if(quickContact){
- document.addEventListener('click',event=>{if(quickContact.open&&!quickContact.contains(event.target))quickContact.open=false;});
- quickContact.addEventListener('keydown',event=>{if(event.key==='Escape'){quickContact.open=false;quickContact.querySelector('summary').focus?.();}});
- quickContact.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{quickContact.open=false;}));
-}
