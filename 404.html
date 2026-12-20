@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, follow">
+  <meta name="theme-color" content="#f7f8fa">
+  <link rel="icon" href="/assets/brand/icon-192.png" sizes="192x192" type="image/png">
+  <title>Page not found | Morteza Forouzan</title>
+  <style>
+    @font-face{font-family:Manrope;src:url('/assets/fonts/Manrope-latin-variable.woff2') format('woff2');font-weight:200 800;font-display:swap}
+    @font-face{font-family:Estedad;src:url('/assets/fonts/Estedad-fa-variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+    :root{color-scheme:light;--surface:#f7f8fa;--ink:#121926;--muted:#525d70;--accent:#0759da;--rule:#dfe4ec;--on-accent:#fff}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr auto;background:var(--surface);color:var(--ink);font:500 1rem/1.6 Manrope,system-ui,sans-serif}
+    a{color:inherit;text-underline-offset:.25em}
+    a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+    .bar,.foot{width:min(100% - 3rem,70rem);margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+    .bar{min-height:5rem;border-bottom:1px solid var(--rule)}
+    .identity{display:inline-flex;align-items:center;gap:.65rem;font-size:.86rem;font-weight:800;text-decoration:none}
+    .identity img{display:block;width:2rem;height:2rem;border-radius:.55rem}
+    .status{color:var(--muted);font:600 .68rem/1.5 Manrope,system-ui,sans-serif;letter-spacing:.16em;text-transform:uppercase;text-align:right}
+    main{align-self:center;justify-self:center;width:min(100% - 3rem,43rem);text-align:center;padding:clamp(2rem,7vh,5rem) 0}
+    .numeral{display:block;position:relative;width:max-content;margin:0 auto 1.5rem;color:var(--ink);font-size:clamp(6.6rem,20vw,13.3rem);font-weight:800;line-height:.98;letter-spacing:-.09em;padding-inline-end:.09em}
+    .numeral .zero{color:var(--accent)}
+    .numeral::after{content:'';display:block;width:1.75rem;height:.1875rem;border-radius:4px;background:var(--accent);margin:.12em auto 0}
+    h1{font-size:clamp(1.7rem,4vw,2.8rem);letter-spacing:-.05em;line-height:1.15;font-weight:800;margin:0 0 .75rem}
+    p{margin:0 auto;max-width:31ch;color:var(--muted);font-weight:500;line-height:1.6}
+    .actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:.65rem 1.15rem;margin-top:1.75rem;font-size:.9rem;font-weight:750}
+    .primary{display:inline-flex;align-items:center;gap:.55rem;justify-content:center;min-height:2.85rem;padding:.65rem 1rem;border-radius:.8rem;background:var(--accent);color:var(--on-accent);text-decoration:none}
+    .primary:hover{text-decoration:underline}
+    .secondary{display:inline-flex;align-items:center;min-height:2.75rem}
+    .secondary:hover{color:var(--accent)}
+    .foot{border-top:1px solid var(--rule);min-height:4.35rem;color:var(--muted);font-size:.77rem}
+    .foot [lang=fa]{font-family:Estedad,Tahoma,sans-serif;min-height:2.75rem;display:inline-flex;align-items:center}
+    @media(max-width:480px){.bar,.foot{width:calc(100% - 2rem)}.bar{min-height:4.2rem}.status{max-width:10ch}.foot{min-height:3.75rem}main{width:calc(100% - 2rem)}}
+    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--surface:#10141c;--ink:#f2f5fc;--muted:#a9b5c8;--accent:#75a7ff;--rule:#293344;--on-accent:#0c1a32}}
+  </style>
+</head>
+<body>
+  <header class="bar">
+    <a class="identity" href="/"><img src="/assets/brand/icon-192.png" alt="" width="32" height="32">Morteza Forouzan</a>
+    <span class="status">Page not found</span>
+  </header>
+  <main>
+    <div class="numeral" aria-hidden="true">4<span class="zero">0</span>4</div>
+    <h1>This page is out of frame.</h1>
+    <p>The link may be broken, or the page may have moved.</p>
+    <div class="actions">
+      <a class="primary" href="/"><span aria-hidden="true">←</span> Back to home</a>
+      <a class="secondary" href="/#work">Explore my work</a>
+    </div>
+  </main>
+  <footer class="foot">
+    <span>Motion design &amp; video editing</span>
+    <a href="/fa.html" lang="fa" dir="rtl">صفحهٔ اصلی فارسی</a>
+  </footer>
+</body>
+</html>

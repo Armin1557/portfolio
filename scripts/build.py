@@ -5,7 +5,7 @@ root=Path(__file__).resolve().parents[1]
 out=root/'dist'
 if out.exists(): shutil.rmtree(out)
 out.mkdir()
-for name in ['index.html','site.webmanifest','style.css','app.js','content.json','locale.js','.nojekyll','_headers','_routes.json']:
+for name in ['index.html','404.html','site.webmanifest','style.css','app.js','content.json','locale.js','.nojekyll','_headers','_routes.json']:
     shutil.copy2(root/name,out/name)
 shutil.copytree(root/'assets',out/'assets')
 shutil.copy2(root/'assets/brand/favicon.ico',out/'favicon.ico')

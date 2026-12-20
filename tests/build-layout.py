@@ -38,6 +38,12 @@ assert not any((Path(__file__).resolve().parents[1]/'dist'/p).exists() for p in 
 
 from xml.etree import ElementTree as ET
 out=Path(__file__).resolve().parents[1]/'dist'
+error_page=(out/'404.html').read_text(encoding='utf-8')
+assert '<meta name="robots" content="noindex, follow">' in error_page
+assert '<title>Page not found | Morteza Forouzan</title>' in error_page
+assert all(f'href="{path}"' in error_page for path in ('/','/#work','/fa.html'))
+assert 'github' not in error_page.lower() and 'refresh' not in error_page.lower()
+assert '404.html' not in (out/'sitemap.xml').read_text()
 sitemap=ET.parse(out/'sitemap.xml')
 assert {e.text for e in sitemap.findall('.//{*}loc')} == {'https://forouzanwork.ir/','https://forouzanwork.ir/fa.html'}
 for url in sitemap.findall('.//{*}url'):
