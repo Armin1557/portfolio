@@ -80,6 +80,16 @@ for name,lang,full in [('index.html','en',False),('fa.html','fa',False),('work.h
     page=page.replace('<video src=', '<video loading="lazy" src=')
     page=page.replace('<img src="assets/optimized/', '<img fetchpriority="low" src="assets/optimized/')
     page=re.sub(r'<link rel="stylesheet" href="style\.css\?v=[a-f0-9]+">',lambda _: '<style>'+css+'</style>',page)
+    if lang=='en':
+        page=page.replace('</head>', """<style>
+@font-face{font-family:Manrope;src:url('assets/fonts/Manrope-latin-variable.woff2') format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
+html[lang=en] body{font-family:Manrope,system-ui,sans-serif;font-weight:400}
+html[lang=en] :is(button,input,select,textarea,.portrait-caption,.video-notice){font-family:inherit}
+html[lang=en] :is(h1,h2){font-weight:800}
+html[lang=en] h3{font-weight:700}
+html[lang=en] :is(.button,nav a){font-weight:650}
+html[lang=en] .intro{font-weight:450}
+</style></head>""",1)
     (out/name).write_text(page)
 # A static permanent redirect fallback for GitHub Pages; preserve old deep links for users.
 (out/'en.html').write_text(f'''<!doctype html>

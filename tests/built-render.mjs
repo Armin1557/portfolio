@@ -42,7 +42,8 @@ for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.htm
   assert.equal(document.querySelectorAll('.work-context').length,0);
   assert.equal(document.querySelector('#projects').previousElementSibling.className,'section-head');
   assert.equal(document.querySelector('#video-projects').previousElementSibling.className,'section-head');
-  assert.equal(document.querySelectorAll('#about a[href="#studio"]').length,1);
+  assert.deepEqual([...document.querySelectorAll('#about p a')].map(a=>a.getAttribute('href')),['#video-work','#work']);
+  assert.doesNotMatch(document.querySelector('#about p').textContent,/شدو استودیو|ایفل|آرکا|اینستاگرام|Shadow Studio|Eyfel|Arka|Instagram/i);
   assert.ok(!document.querySelector('#about p').textContent.includes('<a'));
   for(const card of document.querySelectorAll('.project-card')){
    assert.equal(card.id,'project-'+card.dataset.projectId);
@@ -104,7 +105,8 @@ for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.htm
   for(const node of contacts)assert.equal(node.isConnected,true);
   assert.equal(document.querySelectorAll('#projects article').length,images);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
-  assert.equal(document.querySelectorAll('#about a[href="#studio"]').length,1);
+  assert.deepEqual([...document.querySelectorAll('#about p a')].map(a=>a.getAttribute('href')),['#video-work','#work']);
+  assert.doesNotMatch(document.querySelector('#about p').textContent,/شدو استودیو|ایفل|آرکا|اینستاگرام|Shadow Studio|Eyfel|Arka|Instagram/i);
   if(name==='index.html'||name==='fa.html'){
    document.querySelector('#more-projects button').click();
    assert.equal(document.querySelectorAll('#projects article').length,16);

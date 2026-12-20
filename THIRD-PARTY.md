@@ -15,3 +15,7 @@ Social icons (Telegram, WhatsApp, LinkedIn and Instagram) are from Simple Icons 
 ## Persian fallback font
 
 Estedad v8.5 by the Estedad Project Authors, distributed unmodified under SIL OFL 1.1. Source and SHA-256: assets/fonts/README.md. Full license: assets/fonts/OFL-Estedad.txt. No Ravi font is hosted.
+
+## Manrope
+
+Manrope (Latin variable WOFF2) is distributed under the SIL Open Font License 1.1. The accompanying license is in `assets/fonts/OFL-Manrope.txt`. Source: Fontsource package `@fontsource-variable/manrope` 5.3.2 and the upstream [Manrope project](https://github.com/googlefonts/manrope).
