@@ -1,7 +1,8 @@
-"""Allowlist official and Persian-subset Estedad font assets by exact bytes."""
+"""Allowlist licensed Estedad and Manrope font assets by exact bytes."""
 import hashlib
 
 FONTS = {
+    'assets/fonts/Manrope-latin-variable.woff2': '8c2def024c1bf31aacf3624ae3c4d701269b4ec3dc765c04830839f0d36b2d9e',
     'assets/fonts/Estedad-fa-Bold.woff2': 'abef46d23d70af8d286125b38523fbb451ea8c3a35021640df2031321f9f0a0f',
     'assets/fonts/Estedad-fa-Regular.woff2': '4cb6027e98b8d9b9d31435e9a9b4430fdbf091fb52ac39fe017324344cee3192',
     'assets/fonts/Estedad-fa-variable.woff2': 'eba2a66e0e6c80ca8775b7714a87b29af1b9bb31870ed401571f458155e28572',
@@ -20,3 +21,4 @@ def verify_fonts(root, allowlist_file_types):
         data = (root / path).read_bytes()
         assert data.startswith(b'wOF2') and hashlib.sha256(data).hexdigest() == digest, path
     assert b'SIL OPEN FONT LICENSE Version 1.1' in (assets / 'fonts/OFL-Estedad.txt').read_bytes()
+    assert b'SIL OPEN FONT LICENSE Version 1.1' in (assets / 'fonts/OFL-Manrope.txt').read_bytes()

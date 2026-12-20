@@ -16,7 +16,10 @@ for name in ('index.html', 'fa.html', 'work.html', 'work-en.html'):
         assert hint not in page
     assert b'assets/collaboration-v2.css' not in page[:body]
     assert b'.stage-top' in page[body:]
-    assert page.count(b'@font-face') == 3
+    assert page.count(b'@font-face') == (4 if name in ('index.html','work-en.html') else 3)
+    assert (b'Manrope-latin-variable.woff2' in page) == (name in ('index.html','work-en.html'))
+    assert b'id="feedback-preview"' not in page and b'assets/feedback/' not in page
+    assert b'id="contact"' in page and b'id="collaborate"' in page
     assert b'@supports (-webkit-touch-callout:none)' in page
     assert b'--persian-font:EstedadStatic' in page
     for face in (b'Regular', b'Bold'):
