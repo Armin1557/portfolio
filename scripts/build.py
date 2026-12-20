@@ -28,7 +28,7 @@ content=json.loads((root/'content.json').read_text())
 if os.environ.get('PORTFOLIO_PUBLIC_HOST') == 'github-pages':
     from media import prepare
     content=prepare(content,root,out)
-for name,lang,full in [('index.html','fa',False),('en.html','en',False),('work.html','fa',True),('work-en.html','en',True)]:
+for name,lang,full in [('index.html','en',False),('fa.html','fa',False),('work.html','fa',True),('work-en.html','en',True)]:
     page=page_locale((root/'index.html').read_text(),lang,full)
     page=page.replace('</head>',f'<script>window.__staticLanguage={json.dumps(lang)};</script></head>')
     for asset in ['style.css','locale.js','app.js']:
@@ -58,7 +58,7 @@ for name,lang,full in [('index.html','fa',False),('en.html','en',False),('work.h
     if full:page=full_page
     page=page.replace('<div class="services" id="service-list"></div>','<div class="services" id="service-list">'+services(app,lang)+'</div>')
     if not full:
-        website={'@type':'WebSite','@id':ORIGIN+'/#website','url':ORIGIN+'/','name':NAMES['en'],'alternateName':NAMES['fa'],'inLanguage':['fa','en']}
+        website={'@type':'WebSite','@id':ORIGIN+'/#website','url':ORIGIN+'/','name':NAMES['en'],'alternateName':NAMES['fa'],'inLanguage':['en','fa']}
         entity={'@type':'Person','@id':ORIGIN+'/#person','name':NAMES[lang],'alternateName':NAMES['en' if lang=='fa' else 'fa'],'url':ORIGIN+'/','image':ORIGIN+'/assets/portrait.webp','jobTitle':'موشن دیزاینر و تدوینگر' if lang=='fa' else 'Motion Designer and Video Editor','sameAs':[content['contact'][k] for k in ('telegram','whatsapp','linkedin') if content.get('contact',{}).get(k)]}
         profile={'@type':'ProfilePage','@id':ORIGIN+HOME[lang]+'#profile','url':ORIGIN+HOME[lang],'name':TITLES[lang],'inLanguage':lang,'isPartOf':{'@id':ORIGIN+'/#website'},'mainEntity':entity}
         studio={'@type':'Organization','@id':ORIGIN+'/#shadow-studio','name':'Shadow Studio','alternateName':'شدو استودیو','url':ORIGIN+'/#studio','sameAs':[content['contact']['instagram']]}
@@ -81,6 +81,15 @@ for name,lang,full in [('index.html','fa',False),('en.html','en',False),('work.h
     page=page.replace('<img src="assets/optimized/', '<img fetchpriority="low" src="assets/optimized/')
     page=re.sub(r'<link rel="stylesheet" href="style\.css\?v=[a-f0-9]+">',lambda _: '<style>'+css+'</style>',page)
     (out/name).write_text(page)
+# A static permanent redirect fallback for GitHub Pages; preserve old deep links for users.
+(out/'en.html').write_text(f'''<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Morteza Forouzan | Motion Designer &amp; Video Editor</title>
+<link rel="canonical" href="{ORIGIN}/">
+<script>location.replace('/'+location.search+location.hash)</script>
+<meta http-equiv="refresh" content="0; url=/">
+</head><body><a href="/">Continue to the English portfolio</a></body></html>
+''', encoding='utf-8')
 (out/'deployment.json').write_text(json.dumps({'commit':commit}))
 print('Static assets ready in dist/')
 

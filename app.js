@@ -339,7 +339,7 @@ function render(){
  const localeLink=document.querySelector('#language');
  if(localeLink.hasAttribute('data-locale-link')){
   const gallery=/\/work(?:-en)?\.html$/.test(location.pathname);
-  localeLink.setAttribute('href',text(gallery?'/work-en.html':'/en.html',gallery?'/work.html':'/'));
+  localeLink.setAttribute('href',text(gallery?'/work-en.html':'/',gallery?'/work.html':'/fa.html'));
   localeLink.setAttribute('hreflang',text('en','fa'));
  }
  document.querySelector('#language').textContent=lang==='fa'?'EN':'فا';

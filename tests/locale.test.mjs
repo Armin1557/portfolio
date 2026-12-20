@@ -15,7 +15,9 @@ test('canonical URL language ignores saved preference, query and browser languag
  assert.deepEqual(await resolve({staticLanguage:'fa',saved:'en',query:'?lang=en'}),{language:'fa',requests:0});
  assert.deepEqual(await resolve({staticLanguage:'en',saved:'fa'}),{language:'en',requests:0});
  assert.deepEqual(await resolve({path:'/en.html'}),{language:'en',requests:0});
- assert.deepEqual(await resolve(),{language:'fa',requests:0});
+ assert.deepEqual(await resolve({saved:'fa',query:'?lang=fa'}),{language:'en',requests:0});
+ assert.deepEqual(await resolve({path:'/fa.html',saved:'en'}),{language:'fa',requests:0});
+ assert.deepEqual(await resolve({path:'/work.html'}),{language:'fa',requests:0});
 });
 test('retired admin API denies reads and writes without contacting other services',async()=>{
  for(const method of ['GET','POST','OPTIONS']){const r=onRequest({request:new Request('https://api.forouzanwork.ir/api/admin/login',{method})});assert.equal(r.status,404);assert.equal(r.headers.get('Cache-Control'),'no-store');}
@@ -38,7 +40,7 @@ test('fresh reduced-motion visit has non-modal English suggestion, working first
  assert.equal(hint.getAttribute('aria-modal'),null);assert.equal(hint.hasAttribute('tabindex'),false);
  assert.equal(document.body.classList.contains('language-tour-open'),false);
  assert.equal(hint.lang,'en');assert.match(hint.textContent,/Prefer English/);
- const target=document.querySelector('#language');target.setAttribute('data-locale-link','');target.setAttribute('href','/en.html');
+ const target=document.querySelector('#language');target.setAttribute('data-locale-link','');target.setAttribute('href','/');
  const click=new window.Event('click',{cancelable:true});target.dispatchEvent(click);
  assert.equal(click.defaultPrevented,false);assert.equal(storage.get('mf-language'),'en');
  assert.equal(document.documentElement.lang,'fa');

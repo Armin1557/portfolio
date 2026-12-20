@@ -1,6 +1,6 @@
 """Ensure visible HTML arrives early and no commercial font is shipped."""
 from pathlib import Path
-for name in ('index.html', 'en.html', 'work.html', 'work-en.html'):
+for name in ('index.html', 'fa.html', 'work.html', 'work-en.html'):
     page=(Path(__file__).resolve().parents[1]/'dist'/name).read_bytes()
     body=page.index(b'<body>')
     assert body < 48_000, (name, 'visible content delayed by a large head', body)
@@ -10,7 +10,7 @@ for name in ('index.html', 'en.html', 'work.html', 'work-en.html'):
     assert b'assets/fonts/Ravi' not in page
     assert b'Vazirmatn' not in page and b'assets/fonts/Post' not in page
     hint = b"l.as='font'"
-    if name in ('index.html','work.html'):
+    if name in ('fa.html','work.html'):
         assert page.index(hint) < 1500 and b"l.crossOrigin='anonymous'" in page[:1500]
     else:
         assert hint not in page
@@ -25,9 +25,9 @@ for name in ('index.html', 'en.html', 'work.html', 'work-en.html'):
     assert b'font-family:var(--persian-font),Tahoma,Arial,sans-serif' in page
     assert b'font-family:Ravi' not in page
     assert b'html[lang=en] body{font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif}' in page
-    if name in ('index.html','en.html'):
+    if name in ('index.html','fa.html'):
         assert len(page)<185_000, ('public HTML is too large',len(page))
-        assert (b'data-prerendered="fa"' if name=='index.html' else b'data-prerendered="en"') in page
+        assert (b'data-prerendered="fa"' if name=='fa.html' else b'data-prerendered="en"') in page
         assert b'<noscript>' not in page
     print(name, 'visible content begins after', body, 'bytes; licensed Estedad only, no Ravi downloads')
 
@@ -36,7 +36,17 @@ assert not any((Path(__file__).resolve().parents[1]/'dist'/p).exists() for p in 
 from xml.etree import ElementTree as ET
 out=Path(__file__).resolve().parents[1]/'dist'
 sitemap=ET.parse(out/'sitemap.xml')
-assert {e.text for e in sitemap.findall('.//{*}loc')} == {'https://forouzanwork.ir/','https://forouzanwork.ir/en.html'}
+assert {e.text for e in sitemap.findall('.//{*}loc')} == {'https://forouzanwork.ir/','https://forouzanwork.ir/fa.html'}
+for url in sitemap.findall('.//{*}url'):
+    assert {e.attrib['hreflang']:e.attrib['href'] for e in url.findall('{http://www.w3.org/1999/xhtml}link')} == {
+        'en':'https://forouzanwork.ir/','x-default':'https://forouzanwork.ir/',
+        'fa':'https://forouzanwork.ir/fa.html','fa-IR':'https://forouzanwork.ir/fa.html',
+    }
+legacy=(out/'en.html').read_text()
+assert '<link rel="canonical" href="https://forouzanwork.ir/">' in legacy
+assert 'content="0; url=/"' in legacy and "location.replace('/'+location.search+location.hash)" in legacy
+for page in ('index.html','fa.html'):
+    assert 'google-site-verification' in (out/page).read_text()
 assert (out/'favicon.ico').read_bytes().startswith(b'\x00\x00\x01\x00')
 
 # Validate the actual packaged HTML, including the no-JS fallback and hydration.

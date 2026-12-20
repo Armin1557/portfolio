@@ -10,8 +10,8 @@ DESCRIPTIONS = {
     'fa': 'مرتضی فروزان، موشن دیزاینر و تدوینگر ویدئو. نمونه‌کارهای موشن گرافیک تبلیغاتی، تدوین ریلز اینستاگرام و طراحی گرافیک تبلیغاتی را ببینید.',
     'en': 'Motion graphics, short-form video editing and graphic design for brands. See selected work by Morteza Forouzan, motion designer and video editor.',
 }
-HOME = {'fa': '/', 'en': '/en.html'}
-ALTERNATES = {'fa': '/', 'fa-IR': '/', 'en': '/en.html', 'x-default': '/en.html'}
+HOME = {'en': '/', 'fa': '/fa.html'}
+ALTERNATES = {'fa': HOME['fa'], 'fa-IR': HOME['fa'], 'en': HOME['en'], 'x-default': HOME['en']}
 
 class EnglishBody(HTMLParser):
     def __init__(self, source):
@@ -83,11 +83,12 @@ def page_locale(page, lang, full):
     )
     head = re.sub(r'<link rel="canonical" href="[^"]*">',lambda _:links,head)
     head = head.replace('sizes="48x48" href="assets/brand/favicon-48.png"', 'sizes="192x192" href="/assets/brand/icon-192.png"')
-    other = ('/work-en.html' if full else '/en.html') if lang=='fa' else ('/work.html' if full else '/')
+    other = ('/work-en.html' if lang=='fa' else '/work.html') if full else HOME['en' if lang=='fa' else 'fa']
     label = 'تغییر زبان به انگلیسی' if lang=='fa' else 'Switch language to Persian'
     body = body.replace('<button id="language" aria-label="Change language">EN</button>',
         f'<a id="language" data-locale-link href="{other}" hreflang="{"en" if lang=="fa" else "fa"}" aria-label="{label}">{"EN" if lang=="fa" else "فا"}</a>')
     return head+'<body>'+body
 
 def sitemap():
-    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(f'<url><loc>{ORIGIN}{path}</loc></url>' for path in HOME.values()) + '</urlset>'
+    alternates = ''.join(f'<xhtml:link rel="alternate" hreflang="{code}" href="{ORIGIN}{path}"/>' for code, path in ALTERNATES.items())
+    return '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + ''.join(f'<url><loc>{ORIGIN}{path}</loc>{alternates}</url>' for path in HOME.values()) + '</urlset>\n'

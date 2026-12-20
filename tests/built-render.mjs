@@ -14,7 +14,7 @@ function start(window,name){
 }
 
 function assertCareerDates(document,name){
- const english=name==='en.html'||name==='work-en.html';
+ const english=name==='index.html'||name==='work-en.html';
  const expected=english?[
   'Oct 2025 – Oct 2026','Jun 2025 – Oct 2025','Mar 2024 – Jun 2025',
   'Jun 2023 – Mar 2024','Mar 2021 – Jun 2023','Mar 2020 – Mar 2021'
@@ -27,7 +27,7 @@ function assertCareerDates(document,name){
  if(english)assert.doesNotMatch(document.querySelector('#experience').textContent,/\bSH\b|Farvardin|Tir 14|Aban 14/);
 }
 
-for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.html',16,6],['work-en.html',16,6]]){
+for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.html',16,6],['work-en.html',16,6]]){
  test(name+' displays work and contacts even when all scripts are unavailable',async()=>{
   const {document}=await built(name);
   assertCareerDates(document,name);
@@ -58,17 +58,20 @@ for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.htm
   assert.deepEqual(Buffer.from(studio.src.split(',')[1],'base64'),await readFile(new URL('../assets/brand/shadow-studio.webp',import.meta.url)));
   assert.equal(studio.getAttribute('width'),'250');
   assert.equal(studio.getAttribute('decoding'),'async');
-  if(name==='index.html'||name==='en.html'){
-   const en=name==='en.html';
+  if(name==='index.html'||name==='fa.html'){
+   const en=name==='index.html';
    assert.equal(document.documentElement.lang,en?'en':'fa');
-   assert.equal(document.querySelector('link[rel=canonical]').getAttribute('href'),'https://forouzanwork.ir'+(en?'/en.html':'/'));
-   assert.deepEqual(Object.fromEntries([...document.querySelectorAll('link[hreflang]')].map(link=>[link.getAttribute('hreflang'),link.getAttribute('href')])),{fa:'https://forouzanwork.ir/','fa-IR':'https://forouzanwork.ir/',en:'https://forouzanwork.ir/en.html','x-default':'https://forouzanwork.ir/en.html'});
-   assert.equal(document.querySelector('#language').getAttribute('href'),en?'/':'/en.html');
+   assert.equal(document.querySelector('link[rel=canonical]').getAttribute('href'),'https://forouzanwork.ir'+(en?'/':'/fa.html'));
+   assert.deepEqual(Object.fromEntries([...document.querySelectorAll('link[hreflang]')].map(link=>[link.getAttribute('hreflang'),link.getAttribute('href')])),{fa:'https://forouzanwork.ir/fa.html','fa-IR':'https://forouzanwork.ir/fa.html',en:'https://forouzanwork.ir/','x-default':'https://forouzanwork.ir/'});
+   assert.equal(document.querySelector('#language').getAttribute('href'),en?'/fa.html':'/');
    assert.equal(document.querySelector('#more-projects a').getAttribute('href'),(en?'work-en.html':'work.html')+'#work');
    assert.equal(document.querySelector('link[rel=icon]').getAttribute('href'),'/assets/brand/icon-192.png');
    if(en)assert.match(document.querySelector('.intro').textContent,/Morteza Forouzan/);
    const graph=JSON.parse(document.querySelector('script[type="application/ld+json"]').textContent)['@graph'];
-   const person=graph.find(e=>e['@type']==='ProfilePage').mainEntity;
+   const profile=graph.find(e=>e['@type']==='ProfilePage');
+   assert.equal(profile.url,document.querySelector('link[rel=canonical]').getAttribute('href'));
+   assert.equal(profile.inLanguage,en?'en':'fa');
+   const person=profile.mainEntity;
    const studio=graph.find(e=>e['@type']==='Organization');
    assert.equal(person.memberOf['@id'],studio['@id']);
    assert.deepEqual(person.sameAs,[
@@ -102,7 +105,7 @@ for(const [name,images,videos] of [['index.html',8,6],['en.html',8,6],['work.htm
   assert.equal(document.querySelectorAll('#projects article').length,images);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
   assert.equal(document.querySelectorAll('#about a[href="#studio"]').length,1);
-  if(name==='index.html'||name==='en.html'){
+  if(name==='index.html'||name==='fa.html'){
    document.querySelector('#more-projects button').click();
    assert.equal(document.querySelectorAll('#projects article').length,16);
    for(const node of original)assert.equal(node.isConnected,true);
