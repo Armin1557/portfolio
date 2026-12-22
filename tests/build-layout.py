@@ -62,14 +62,12 @@ assert (out/'favicon.ico').read_bytes().startswith(b'\x00\x00\x01\x00')
 import subprocess
 subprocess.run(['node','--test','tests/built-render.mjs'],cwd=Path(__file__).resolve().parents[1],check=True)
 
-# The approved Studio mark has no rectangular backdrop.
+# Preserve the supplied logo file without any processing or re-encoding.
 from PIL import Image
-with Image.open(out/'assets/brand/shadow-studio.webp') as logo:
-    assert logo.mode == 'RGBA' and logo.size == (250, 250)
-    for x, y in ((0, 0), (249, 0), (0, 249), (249, 249)):
-        assert logo.getpixel((x, y))[3] == 0
-    assert logo.getextrema()[3] == (0, 255)
-    assert (out/'assets/brand/shadow-studio.webp').stat().st_size < 20000
+logo_path=out/'assets/brand/shadow-studio-original.jpg'
+assert logo_path.read_bytes() == (out.parent/'assets/brand/shadow-studio-original.jpg').read_bytes()
+with Image.open(logo_path) as logo:
+    assert logo.format == 'JPEG' and logo.size == (250, 250)
 
 # Permit only the licensed fallback, never commercial or renamed font binaries.
 import sys
