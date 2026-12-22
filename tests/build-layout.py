@@ -29,7 +29,8 @@ for name in ('index.html', 'fa.html', 'work.html', 'work-en.html'):
     assert b'font-family:Ravi' not in page
     assert b'html[lang=en] body{font-family:-apple-system,BlinkMacSystemFont,\'Segoe UI\',sans-serif}' in page
     if name in ('index.html','fa.html'):
-        assert len(page)<185_000, ('public HTML is too large',len(page))
+        # Preserve the original 18 KB transparent logo rather than recompressing it.
+        assert len(page)<200_000, ('public HTML is too large',len(page))
         assert (b'data-prerendered="fa"' if name=='fa.html' else b'data-prerendered="en"') in page
         assert b'<noscript>' not in page
     print(name, 'visible content begins after', body, 'bytes; licensed Estedad only, no Ravi downloads')
@@ -62,12 +63,14 @@ assert (out/'favicon.ico').read_bytes().startswith(b'\x00\x00\x01\x00')
 import subprocess
 subprocess.run(['node','--test','tests/built-render.mjs'],cwd=Path(__file__).resolve().parents[1],check=True)
 
-# Preserve the supplied logo file without any processing or re-encoding.
+# The approved Studio mark has no rectangular backdrop.
 from PIL import Image
-logo_path=out/'assets/brand/shadow-studio-original.jpg'
-assert logo_path.read_bytes() == (out.parent/'assets/brand/shadow-studio-original.jpg').read_bytes()
-with Image.open(logo_path) as logo:
-    assert logo.format == 'JPEG' and logo.size == (250, 250)
+with Image.open(out/'assets/brand/shadow-studio.webp') as logo:
+    assert logo.mode == 'RGBA' and logo.size == (250, 250)
+    for x, y in ((0, 0), (249, 0), (0, 249), (249, 249)):
+        assert logo.getpixel((x, y))[3] == 0
+    assert logo.getextrema()[3] == (0, 255)
+    assert (out/'assets/brand/shadow-studio.webp').stat().st_size < 20000
 
 # Permit only the licensed fallback, never commercial or renamed font binaries.
 import sys
