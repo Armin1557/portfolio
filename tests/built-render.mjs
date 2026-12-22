@@ -61,9 +61,9 @@ for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.htm
   assert.equal(document.querySelectorAll('#service-list .service-icon svg').length,6);
   assert.equal(document.querySelector('#collaboration-form button[type=submit]').disabled,true);
   const studio=document.querySelector('#studio img');
-  assert.ok(studio.src.startsWith('data:image/webp;base64,'));
+  assert.ok(studio.src.startsWith('data:image/png;base64,'));
   assert.ok(Buffer.from(studio.src.split(',')[1],'base64').length<20000);
-  assert.deepEqual(Buffer.from(studio.src.split(',')[1],'base64'),await readFile(new URL('../assets/brand/shadow-studio.webp',import.meta.url)));
+  assert.deepEqual(Buffer.from(studio.src.split(',')[1],'base64'),await readFile(new URL('../assets/brand/shadow-studio.png',import.meta.url)));
   assert.equal(studio.getAttribute('width'),'250');
   assert.equal(studio.getAttribute('height'),'250');
   assert.equal(studio.getAttribute('decoding'),'async');

@@ -39,7 +39,7 @@ for name,lang,full in [('index.html','en',False),('fa.html','fa',False),('work.h
         return 'data:'+mime+';base64,'+base64.b64encode(file.read_bytes()).decode()
     from render import gallery, contacts, services
     # A small embedded logo avoids another potentially stalled CDN request.
-    page=page.replace('src="assets/brand/shadow-studio.webp"','src="'+inline_image('assets/brand/shadow-studio.webp')+'"')
+    page=page.replace('src="assets/brand/shadow-studio.png"','src="'+inline_image('assets/brand/shadow-studio.png')+'"')
     full_page=page
     for key,is_video,limit,actions in [('projects',False,8,'more-projects'),('video-projects',True,6,'more-videos')]:
         items=[p for p in content.get('projects',[]) if (p.get('type')=='video')==is_video]
