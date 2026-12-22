@@ -4,6 +4,8 @@ import {readFile} from 'node:fs/promises';
 import vm from 'node:vm';
 import {parseHTML} from 'linkedom';
 import {webcrypto} from 'node:crypto';
+const content=JSON.parse(await readFile(new URL('../content.json',import.meta.url),'utf8'));
+const imageCount=content.projects.filter(p=>p.type==='image').length;
 async function built(name){return parseHTML(await readFile(new URL('../dist/'+name,import.meta.url),'utf8'));}
 function start(window,name){
  const observer=class{observe(){}unobserve(){}};
@@ -27,7 +29,7 @@ function assertCareerDates(document,name){
  if(english)assert.doesNotMatch(document.querySelector('#experience').textContent,/\bSH\b|Farvardin|Tir 14|Aban 14/);
 }
 
-for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.html',16,6],['work-en.html',16,6]]){
+for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.html',imageCount,6],['work-en.html',imageCount,6]]){
  test(name+' displays work and contacts even when all scripts are unavailable',async()=>{
   const {document}=await built(name);
   assertCareerDates(document,name);
@@ -109,7 +111,7 @@ for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.htm
   assert.doesNotMatch(document.querySelector('#about p').textContent,/شدو استودیو|ایفل|آرکا|اینستاگرام|Shadow Studio|Eyfel|Arka|Instagram/i);
   if(name==='index.html'||name==='fa.html'){
    document.querySelector('#more-projects button').click();
-   assert.equal(document.querySelectorAll('#projects article').length,16);
+   assert.equal(document.querySelectorAll('#projects article').length,imageCount);
    for(const node of original)assert.equal(node.isConnected,true);
   }
   document.querySelector('#language').click();

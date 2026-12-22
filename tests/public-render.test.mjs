@@ -50,7 +50,7 @@ test('more work appends each batch without recreating playing videos and preserv
  assert.equal(firstImage.getAttribute('draggable'),'false');
  const moreImages=document.querySelector('#more-projects button');
  moreImages.click();
- assert.equal(document.querySelectorAll('#projects article').length,16);
+ assert.equal(document.querySelectorAll('#projects article').length,content.projects.filter(p=>p.type==='image').length);
  assert.equal(document.querySelector('#projects img'),firstImage);
  assert.equal(document.querySelector('#video-projects video'),firstVideo);
  document.querySelector('#more-videos button').click();
@@ -60,7 +60,7 @@ test('more work appends each batch without recreating playing videos and preserv
  assert.equal(document.querySelector('#more-videos button').hidden,true);
  assert.equal(moreImages.hidden,true);
  document.querySelector('#language').dispatchEvent(new window.Event('click'));
- assert.equal(document.querySelectorAll('#projects article').length,16);
+ assert.equal(document.querySelectorAll('#projects article').length,content.projects.filter(p=>p.type==='image').length);
  assert.equal(document.querySelectorAll('#video-projects video').length,8);
  const event=new window.Event('contextmenu',{bubbles:true,cancelable:true});
  document.querySelector('#projects img').dispatchEvent(event);assert.equal(event.defaultPrevented,true);
