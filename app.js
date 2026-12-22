@@ -504,7 +504,7 @@ function renderContacts() {
   { key: 'telegram', name: 'Telegram', detail: '@forouzan100', fa: 'گفت‌وگو در تلگرام', en: 'Message me on Telegram' },
   { key: 'whatsapp', name: 'WhatsApp', detail: contact.whatsappHandle || '@forouzan100', fa: 'گفت‌وگو در واتساپ', en: 'Message me on WhatsApp' },
   { key: 'linkedin', name: 'LinkedIn', detail: 'Morteza Forouzan', fa: 'مسیر حرفه‌ای من', en: 'My professional profile' },
-  { key: 'instagram', name: 'Instagram', detail: '@shadow.cre', fa: 'اینستاگرام شدو استودیو', en: 'Shadow Studio on Instagram' }
+  { key: 'instagram', name: 'Instagram', detail: '@morteza.forouzan', fa: 'نمونه‌کارهای من در اینستاگرام', en: 'My work on Instagram' }
  ];
  platforms.forEach(platform => {
   const url = safeUrl(contact[platform.key] || '');

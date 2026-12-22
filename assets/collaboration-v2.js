@@ -1,4 +1,19 @@
 (()=>{
+ const root=document.querySelector('#contact-float');
+ if(!root)return;
+ const button=root.querySelector('.bubble'),panel=root.querySelector('#mx-panel');
+ if(!button||!panel)return;
+ root.classList.add('ready');
+ function open(state){button.setAttribute('aria-expanded',state);panel.toggleAttribute('inert',!state)}
+ button.addEventListener('click',()=>open(panel.hasAttribute('inert')));
+ document.addEventListener('click',e=>{if(!root.contains(e.target)||e.target.closest('#mx-panel a'))open(false)});
+ document.addEventListener('focusin',e=>{if(!root.contains(e.target))open(false)});
+ document.addEventListener('keydown',e=>{
+   if(e.key==='Escape'&&!panel.hasAttribute('inert')){open(false);button.focus({preventScroll:true})}
+ });
+})();
+
+(()=>{
  const stage=document.querySelector('#process .stage');
  if(!stage)return;
  const scenes=[...stage.querySelectorAll('.scene')],tabs=[...stage.querySelectorAll('.chapter')];
@@ -42,7 +57,9 @@
  choose(0);sync();
  if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{active=entry.isIntersecting&&entry.intersectionRatio>=.24;sync()},{threshold:[0,.24]}).observe(stage);
  else{active=true;sync()}
- const deck=document.querySelector('.deck'),voices=[...deck.querySelectorAll('.voice')],picks=[...document.querySelectorAll('.mx .pick')];
+ const deck=document.querySelector('.deck');
+ if(!deck){swipe(stage,false);return;}
+ const voices=[...deck.querySelectorAll('.voice')],picks=[...document.querySelectorAll('.mx .pick')];
  let current=0,deckTimer=0,deckVisible=!('IntersectionObserver' in window),hovered=false,dragging=false;
  function deckSync(){
    clearTimeout(deckTimer);
@@ -112,13 +129,4 @@
    for(const event of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(event,finish);
  }
  swipe(stage,false);swipe(deck,true);
- const root=document.querySelector('.reach'),button=root.querySelector('.bubble'),panel=root.querySelector('#mx-panel');
- root.classList.add('ready');
- function open(state){button.setAttribute('aria-expanded',state);panel.toggleAttribute('inert',!state)}
- button.addEventListener('click',()=>open(panel.hasAttribute('inert')));
- document.addEventListener('click',e=>{if(!root.contains(e.target)||e.target.closest('#mx-panel a'))open(false)});
- document.addEventListener('focusin',e=>{if(!root.contains(e.target))open(false)});
- document.addEventListener('keydown',e=>{
-   if(e.key==='Escape'&&!panel.hasAttribute('inert')){open(false);button.focus({preventScroll:true})}
- });
 })();

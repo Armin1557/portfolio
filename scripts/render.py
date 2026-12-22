@@ -41,10 +41,10 @@ def gallery(items,lang='fa'):
 
 def contacts(content,lang='fa'):
     cards=[]
-    for key,name,detail,caption in [('telegram','Telegram','@forouzan100','گفت‌وگو در تلگرام'),('whatsapp','WhatsApp','@forouzan100','گفت‌وگو در واتساپ'),('linkedin','LinkedIn','Morteza Forouzan','مسیر حرفه‌ای من'),('instagram','Instagram','@shadow.cre','اینستاگرام شدو استودیو')]:
+    for key,name,detail,caption in [('telegram','Telegram','@forouzan100','گفت‌وگو در تلگرام'),('whatsapp','WhatsApp','@forouzan100','گفت‌وگو در واتساپ'),('linkedin','LinkedIn','Morteza Forouzan','مسیر حرفه‌ای من'),('instagram','Instagram','@morteza.forouzan','نمونه‌کارهای من در اینستاگرام')]:
         url=content.get('contact',{}).get(key,'')
         if not url.startswith(('https://','http://')):continue
-        if lang=='en': caption={'telegram':'Chat on Telegram','whatsapp':'Chat on WhatsApp','linkedin':'My professional profile','instagram':'Shadow Studio on Instagram'}[key]
+        if lang=='en': caption={'telegram':'Chat on Telegram','whatsapp':'Chat on WhatsApp','linkedin':'My professional profile','instagram':'My work on Instagram'}[key]
         path='assets/social/'+key+'.webp'
         cards.append('<a class="social-card social-'+key+'" href="'+html.escape(url,quote=True)+'" target="_blank" rel="noopener noreferrer"><span class="social-icon"><img width="25" height="25" alt="" loading="lazy" decoding="async" src="'+path+'"></span><strong>'+name+'</strong><span class="social-handle" dir="ltr">'+detail+'</span><span class="social-caption">'+caption+'</span></a>')
     contact=content.get('contact',{})

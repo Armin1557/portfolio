@@ -31,7 +31,7 @@ if os.environ.get('PORTFOLIO_PUBLIC_HOST') == 'github-pages':
 for name,lang,full in [('index.html','en',False),('fa.html','fa',False),('work.html','fa',True),('work-en.html','en',True)]:
     page=page_locale((root/'index.html').read_text(),lang,full)
     page=page.replace('</head>',f'<script>window.__staticLanguage={json.dumps(lang)};</script></head>')
-    for asset in ['style.css','locale.js','app.js']:
+    for asset in ['style.css','locale.js','app.js','assets/collaboration-v2.js']:
         page=page.replace('\"'+asset+'\"','\"'+asset+'?v='+commit+'\"')
     def inline_image(path):
         file=root/path
@@ -59,9 +59,9 @@ for name,lang,full in [('index.html','en',False),('fa.html','fa',False),('work.h
     page=page.replace('<div class="services" id="service-list"></div>','<div class="services" id="service-list">'+services(app,lang)+'</div>')
     if not full:
         website={'@type':'WebSite','@id':ORIGIN+'/#website','url':ORIGIN+'/','name':NAMES['en'],'alternateName':NAMES['fa'],'inLanguage':['en','fa']}
-        entity={'@type':'Person','@id':ORIGIN+'/#person','name':NAMES[lang],'alternateName':NAMES['en' if lang=='fa' else 'fa'],'url':ORIGIN+'/','image':ORIGIN+'/assets/portrait.webp','jobTitle':'موشن دیزاینر و تدوینگر' if lang=='fa' else 'Motion Designer and Video Editor','sameAs':[content['contact'][k] for k in ('telegram','whatsapp','linkedin') if content.get('contact',{}).get(k)]}
+        entity={'@type':'Person','@id':ORIGIN+'/#person','name':NAMES[lang],'alternateName':NAMES['en' if lang=='fa' else 'fa'],'url':ORIGIN+'/','image':ORIGIN+'/assets/portrait.webp','jobTitle':'موشن دیزاینر و تدوینگر' if lang=='fa' else 'Motion Designer and Video Editor','sameAs':[content['contact'][k] for k in ('telegram','whatsapp','linkedin','instagram') if content.get('contact',{}).get(k)]}
         profile={'@type':'ProfilePage','@id':ORIGIN+HOME[lang]+'#profile','url':ORIGIN+HOME[lang],'name':TITLES[lang],'inLanguage':lang,'isPartOf':{'@id':ORIGIN+'/#website'},'mainEntity':entity}
-        studio={'@type':'Organization','@id':ORIGIN+'/#shadow-studio','name':'Shadow Studio','alternateName':'شدو استودیو','url':ORIGIN+'/#studio','sameAs':[content['contact']['instagram']]}
+        studio={'@type':'Organization','@id':ORIGIN+'/#shadow-studio','name':'Shadow Studio','alternateName':'شدو استودیو','url':ORIGIN+'/#studio','sameAs':[content['contact']['studioInstagram']]}
         entity['memberOf']={'@id':studio['@id']}
         schema={'@context':'https://schema.org','@graph':[website,profile,studio]}
         page=page.replace('</body>','<script type="application/ld+json">'+json.dumps(schema,ensure_ascii=False).replace('<', chr(92)+'u003c')+'</script></body>')

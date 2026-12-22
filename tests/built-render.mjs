@@ -39,6 +39,11 @@ for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.htm
   assert.equal(document.querySelectorAll('#video-projects .video-start').length,videos);
   for(const video of document.querySelectorAll('#video-projects video'))assert.equal(video.hasAttribute('controls'),false);
   assert.equal(document.querySelectorAll('#contact-links a').length,4);
+  const personal=document.querySelector('#contact-links .social-instagram');
+  assert.equal(personal.getAttribute('href'),'https://www.instagram.com/morteza.forouzan/');
+  assert.equal(personal.querySelector('.social-handle').textContent,'@morteza.forouzan');
+  assert.equal(document.querySelector('#contact-float .mx-ig').getAttribute('href'),personal.getAttribute('href'));
+  assert.match(document.querySelector('#studio .studio-instagram').textContent,/@shadow\.cre/);
   assert.equal(document.querySelectorAll('noscript').length,0);
   // Gallery headings lead directly to artwork; project anchors remain available.
   assert.equal(document.querySelectorAll('.work-context').length,0);
@@ -80,7 +85,8 @@ for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.htm
    assert.deepEqual(person.sameAs,[
     'https://t.me/forouzan100',
     'https://wa.me/forouzan100',
-    'https://www.linkedin.com/in/morteza-forozan-723902269'
+    'https://www.linkedin.com/in/morteza-forozan-723902269',
+    'https://www.instagram.com/morteza.forouzan/'
    ]);
    assert.deepEqual(studio.sameAs,['https://instagram.com/shadow.cre']);
    assert.ok(!person.sameAs.includes(studio.sameAs[0]));
