@@ -105,3 +105,9 @@ print('Static assets ready in dist/')
 
 (out/'robots.txt').write_text('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nSitemap: https://forouzanwork.ir/sitemap.xml\n')
 (out/'sitemap.xml').write_text(sitemap())
+
+# Cloudflare serves the API companion, not the canonical Persian portfolio.
+# Only these exact static HTML paths redirect; the /api/* Functions stay untouched.
+# GitHub Pages serves the canonical site and must not include these redirects.
+if os.environ.get('PORTFOLIO_PUBLIC_HOST') != 'github-pages':
+    (out/'_redirects').write_text(''.join(f'{path} {ORIGIN}/fa.html 301\n' for path in ('/fa', '/fa/', '/fa.html')), encoding='utf-8')
