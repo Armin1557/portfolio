@@ -64,7 +64,8 @@ for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.htm
   assert.ok(studio.src.startsWith('data:image/webp;base64,'));
   assert.ok(Buffer.from(studio.src.split(',')[1],'base64').length<20000);
   assert.deepEqual(Buffer.from(studio.src.split(',')[1],'base64'),await readFile(new URL('../assets/brand/shadow-studio.webp',import.meta.url)));
-  assert.equal(studio.getAttribute('width'),'250');
+  assert.equal(studio.getAttribute('width'),'412');
+  assert.equal(studio.getAttribute('height'),'480');
   assert.equal(studio.getAttribute('decoding'),'async');
   if(name==='index.html'||name==='fa.html'){
    const en=name==='index.html';
