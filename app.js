@@ -18,7 +18,10 @@ function renderProjects() {
  for (const [kind, id, actionsId] of [['image','projects','more-projects'],['video','video-projects','more-videos']]) {
   const container=document.getElementById(id), actions=document.getElementById(actionsId);
   const items=siteData.projects.filter(item=>(item.type==='video')===(kind==='video'));
-  let shown=Math.min(galleryVisible[kind],items.length);
+  // A leading widescreen feature sits above the six portrait slots.
+  const feature=kind==='video' && items[0]?.width > items[0]?.height*1.3;
+  const limit=galleryVisible[kind];
+  let shown=Math.min(limit + (feature && limit===galleryPageSize.video ? 1 : 0),items.length);
   const initialBatch=container.dataset.prerendered===lang ? container.querySelector('.gallery-batch') : null;
   delete container.dataset.prerendered;
   if(!initialBatch){
@@ -192,9 +195,7 @@ function arrangeImages(container) {
   updateImageSizes(container);
   return;
  }
- const limits = container.dataset.galleryType === 'video'
-  ? {phone:[1,1,1,1],small:[2,2,1,1],tablet:[3,2,2,1],desktop:[3,3,2,1]}[mode]
-  : {phone:[2,1,1,1],small:[2,2,1,1],tablet:[3,3,2,1],desktop:[4,4,3,1]}[mode];
+ const limits = {phone:[2,1,1,1],small:[2,2,1,1],tablet:[3,3,2,1],desktop:[4,4,3,1]}[mode];
  const groups = [[],[],[],[]];
  for (const entry of entries) {
   const ratio = entry.ratio;
@@ -285,7 +286,7 @@ function renderGallery(parent, items, isVideo, existingBatch=null) {
   cover.setAttribute('draggable','false');
   cover.decoding = 'async';
   const ratio = Number(item.width) > 0 && Number(item.height) > 0 ? item.width / item.height : 1;
-  if (!isVideo) card.dataset.wide = String(ratio > 1.3);
+  card.dataset.wide = String(ratio > 1.3);
   const entry = {card, ratio};
   entries.push(entry);
   if (!(Number(item.width) > 0 && Number(item.height) > 0)) {
@@ -334,6 +335,11 @@ function renderGallery(parent, items, isVideo, existingBatch=null) {
    card.append(retry);
   }
  });
+ // CSS places videos directly. Never move a playing video on resize.
+ if (isVideo) {
+  for (const {card,ratio} of entries) card.style.setProperty('--image-ratio',ratio);
+  return;
+ }
  galleryEntries.set(container, entries);
  arrangeImages(container);
  galleryResize?.observe(container);

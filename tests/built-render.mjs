@@ -5,6 +5,7 @@ import vm from 'node:vm';
 import {parseHTML} from 'linkedom';
 import {webcrypto} from 'node:crypto';
 const content=JSON.parse(await readFile(new URL('../content.json',import.meta.url),'utf8'));
+const videoCount=content.projects.filter(p=>p.type==='video').length;
 const imageCount=content.projects.filter(p=>p.type==='image').length;
 async function built(name){return parseHTML(await readFile(new URL('../dist/'+name,import.meta.url),'utf8'));}
 function start(window,name){
@@ -29,7 +30,7 @@ function assertCareerDates(document,name){
  if(english)assert.doesNotMatch(document.querySelector('#experience').textContent,/\bSH\b|Farvardin|Tir 14|Aban 14/);
 }
 
-for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.html',imageCount,6],['work-en.html',imageCount,6]]){
+for(const [name,images,videos] of [['index.html',8,7],['fa.html',8,7],['work.html',imageCount,videoCount],['work-en.html',imageCount,videoCount]]){
  test(name+' displays work and contacts even when all scripts are unavailable',async()=>{
   const {document}=await built(name);
   assertCareerDates(document,name);
@@ -37,7 +38,12 @@ for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.htm
   assert.match(document.querySelector('#projects img').getAttribute('sizes'),/360px$/);
   assert.equal(document.querySelectorAll('#video-projects video').length,videos);
   assert.equal(document.querySelectorAll('#video-projects .video-start').length,videos);
-  for(const video of document.querySelectorAll('#video-projects video'))assert.equal(video.hasAttribute('controls'),false);
+  const cards=[...document.querySelectorAll('#video-projects article')];
+  assert.equal(cards[0].dataset.wide,'true');
+  for(const video of document.querySelectorAll('#video-projects video')){
+   assert.equal(video.hasAttribute('controls'),false);
+   assert.equal(video.getAttribute('preload'),'none');
+  }
   assert.equal(document.querySelectorAll('#contact-links a').length,4);
   const personal=document.querySelector('#contact-links .social-instagram');
   assert.equal(personal.getAttribute('href'),'https://www.instagram.com/morteza.forouzan/');
@@ -117,6 +123,9 @@ for(const [name,images,videos] of [['index.html',8,6],['fa.html',8,6],['work.htm
   assert.deepEqual([...document.querySelectorAll('#about p a')].map(a=>a.getAttribute('href')),['#video-work','#work']);
   assert.doesNotMatch(document.querySelector('#about p').textContent,/شدو استودیو|ایفل|آرکا|اینستاگرام|Shadow Studio|Eyfel|Arka|Instagram/i);
   if(name==='index.html'||name==='fa.html'){
+   document.querySelector('#more-videos button').click();
+   assert.equal(document.querySelectorAll('#video-projects video').length,videoCount);
+   assert.equal(document.querySelectorAll('#video-projects [data-wide=true]').length,1);
    document.querySelector('#more-projects button').click();
    assert.equal(document.querySelectorAll('#projects article').length,imageCount);
    for(const node of original)assert.equal(node.isConnected,true);

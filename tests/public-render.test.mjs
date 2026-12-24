@@ -22,7 +22,7 @@ function page(data){
 }
 function assertContent(document){
  assert.equal(document.querySelectorAll('#projects article').length,Math.min(8,content.projects.filter(p=>p.type==='image').length));
- assert.equal(document.querySelectorAll('#video-projects video').length,Math.min(6,content.projects.filter(p=>p.type==='video').length));
+ assert.equal(document.querySelectorAll('#video-projects video').length,Math.min(7,content.projects.filter(p=>p.type==='video').length));
  const links=[...document.querySelectorAll('#contact-links .social-card')].map(a=>a.getAttribute('href'));
  assert.deepEqual(links,['telegram','whatsapp','linkedin','instagram'].map(k=>content.contact[k]));
  assert.ok(document.querySelector('#collaboration-form').querySelector('button'));
@@ -53,7 +53,7 @@ test('more work appends each batch without recreating playing videos and preserv
  const video=data.projects.find(p=>p.type==='video');
  data.projects.push({...video,id:'extra-video-1'},{...video,id:'extra-video-2'});
  const {document,window}=page(data);
- assert.equal(document.querySelectorAll('#video-projects video').length,6);
+ assert.equal(document.querySelectorAll('#video-projects video').length,7);
  const firstImage=document.querySelector('#projects img');
  const firstVideo=document.querySelector('#video-projects video');firstVideo.currentTime=7;
  assert.equal(firstVideo.getAttribute('controlslist'),'nodownload');
@@ -64,14 +64,14 @@ test('more work appends each batch without recreating playing videos and preserv
  assert.equal(document.querySelector('#projects img'),firstImage);
  assert.equal(document.querySelector('#video-projects video'),firstVideo);
  document.querySelector('#more-videos button').click();
- assert.equal(document.querySelectorAll('#video-projects video').length,8);
+ assert.equal(document.querySelectorAll('#video-projects video').length,data.projects.filter(p=>p.type==='video').length);
  assert.equal(document.querySelector('#video-projects video'),firstVideo);
  assert.equal(firstVideo.currentTime,7);
  assert.equal(document.querySelector('#more-videos button').hidden,true);
  assert.equal(moreImages.hidden,true);
  document.querySelector('#language').dispatchEvent(new window.Event('click'));
  assert.equal(document.querySelectorAll('#projects article').length,content.projects.filter(p=>p.type==='image').length);
- assert.equal(document.querySelectorAll('#video-projects video').length,8);
+ assert.equal(document.querySelectorAll('#video-projects video').length,data.projects.filter(p=>p.type==='video').length);
  const event=new window.Event('contextmenu',{bubbles:true,cancelable:true});
  document.querySelector('#projects img').dispatchEvent(event);assert.equal(event.defaultPrevented,true);
 });

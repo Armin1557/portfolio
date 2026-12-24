@@ -43,6 +43,8 @@ for name,lang,full in [('index.html','en',False),('fa.html','fa',False),('work.h
     full_page=page
     for key,is_video,limit,actions in [('projects',False,8,'more-projects'),('video-projects',True,6,'more-videos')]:
         items=[p for p in content.get('projects',[]) if (p.get('type')=='video')==is_video]
+        if is_video and items and items[0].get('width',0)>1.3*items[0].get('height',1):
+            limit+=1  # Full-width feature, then six portrait slots.
         old='<div id="'+key+'" class="projects '+('video-gallery' if is_video else 'image-gallery')+'"></div>'
         prefix='<div id="'+key+'" data-prerendered="'+lang+'" class="projects '+('video-gallery' if is_video else 'image-gallery')+'">'
         page=page.replace(old,prefix+gallery(items[:limit],lang)+'</div>')

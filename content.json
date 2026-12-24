@@ -41,6 +41,46 @@
       "media": "assets/projects/nov-2026/asoude-shopping.webp"
     },
     {
+      "id": "resilience",
+      "titleFa": "تدوین سینمایی گفت‌وگو دربارهٔ تاب‌آوری",
+      "titleEn": "Resilience · Cinematic interview edit",
+      "type": "video",
+      "width": 1920,
+      "height": 1080,
+      "cover": "assets/projects/dec-2026/resilience-cover.webp",
+      "media": "assets/projects/dec-2026/resilience.mp4"
+    },
+    {
+      "id": "dubai-realty",
+      "titleFa": "تدوین ریلز سرمایه‌گذاری در املاک دبی",
+      "titleEn": "Dubai real estate · Investment reel",
+      "type": "video",
+      "width": 608,
+      "height": 1080,
+      "cover": "assets/projects/dec-2026/dubai-realty-cover.webp",
+      "media": "assets/projects/dec-2026/dubai-realty.mp4"
+    },
+    {
+      "id": "creative-commitment",
+      "titleFa": "تدوین پادکست دربارهٔ تعهد به کار خلاقانه",
+      "titleEn": "Creative commitment · Podcast edit",
+      "type": "video",
+      "width": 608,
+      "height": 1080,
+      "cover": "assets/projects/dec-2026/creative-commitment-cover.webp",
+      "media": "assets/projects/dec-2026/creative-commitment.mp4"
+    },
+    {
+      "id": "condo-sale",
+      "titleFa": "تدوین ریلز داستان فروش آپارتمان",
+      "titleEn": "The condo sale · Real estate reel",
+      "type": "video",
+      "width": 608,
+      "height": 1080,
+      "cover": "assets/projects/dec-2026/condo-sale-cover.webp",
+      "media": "assets/projects/dec-2026/condo-sale.mp4"
+    },
+    {
       "id": "nov-mind-motion",
       "titleFa": "موشن‌گرافیک ذهن و واقعیت",
       "titleEn": "Mind and reality motion design",

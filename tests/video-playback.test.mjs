@@ -30,10 +30,10 @@ test('playing another video pauses its predecessor, including videos added by lo
  const extra={...data.projects.find(p=>p.type==='video'),id:'extra-video'};
  data.projects.push(extra);
  const {document,media,advance,notice}=page({data});
- assert.equal(document.querySelectorAll('video').length,6);
+ assert.equal(document.querySelectorAll('video').length,7);
  const first=media(document.querySelector('video'));first.play();
  document.querySelector('#more-videos button').click();
- assert.equal(document.querySelectorAll('video').length,7);
+ assert.equal(document.querySelectorAll('video').length,data.projects.filter(p=>p.type==='video').length);
  assert.equal(first.paused,false);
  const last=media([...document.querySelectorAll('video')].at(-1));last.play();
  assert.equal(first.paused,true);assert.equal(last.paused,false);
