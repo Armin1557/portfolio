@@ -112,6 +112,7 @@ main,.wrap,.hero-copy,.portrait-stage,.request-grid,.editor-grid,.skill-grid,.ai
 /* Mobile artwork rows align tile heights without cropping or stretching. */
 .image-gallery .fallback-grid .mobile-art-row{display:contents}
 @media(max-width:680px){
+ .header.viewing-art:not(:focus-within){transform:translateY(calc(-100% - 24px))}
  .image-gallery{--gallery-gap:10px;width:100%;margin-inline:auto}
  .image-gallery .gallery-batch.fallback-grid{display:flex}
  .image-gallery .mobile-art-row,.image-gallery .fallback-grid .mobile-art-row{display:flex;align-items:flex-start;gap:var(--gallery-gap);width:100%;min-width:0;align-self:center}

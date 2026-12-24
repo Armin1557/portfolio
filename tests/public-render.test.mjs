@@ -38,6 +38,16 @@ test('embedded image previews and a language change keep the full page working',
  assert.equal(document.documentElement.lang,'en');
 });
 
+test('more work keeps adjacent mobile squares together before a wide banner',()=>{
+ const image=content.projects.find(p=>p.type==='image');
+ const projects=Array.from({length:10},(_,i)=>({...image,id:'art-'+i,width:i===9?1800:1000,height:1000}));
+ const {document}=page({...content,projects});
+ document.querySelector('#more-projects button').click();
+ const rows=[...document.querySelectorAll('#projects .mobile-art-row')];
+ assert.deepEqual(rows.map(row=>row.children.length),[2,2,2,3,1]);
+ assert.equal(rows.at(-1).firstElementChild.dataset.projectId,'art-9');
+});
+
 test('more work appends each batch without recreating playing videos and preserves counts across language changes',()=>{
  const data=structuredClone(content);
  const video=data.projects.find(p=>p.type==='video');

@@ -236,12 +236,17 @@ if (!galleryResize) window.addEventListener('resize', () => {
  document.querySelectorAll('.gallery-batch').forEach(arrangeImages);
 });
 function renderGallery(parent, items, isVideo, existingBatch=null) {
- const container=existingBatch || document.createElement('div');
+ // Group all visible artwork together, even across "More work" boundaries.
+ // Video batches stay independent so a playing video is never reparented.
+ const previous=!isVideo && !existingBatch && parent.querySelector('.gallery-batch');
+ const container=existingBatch || previous || document.createElement('div');
  container.className='gallery-batch'; container.dataset.galleryType=isVideo?'video':'image';
- if(!existingBatch)parent.append(container);
- const existingCards=new Map([...container.querySelectorAll('article')].map(card=>[card.dataset.projectId,card]));
- container.addEventListener('contextmenu',event=>event.preventDefault());
- container.addEventListener('dragstart',event=>event.preventDefault());
+ if(!existingBatch && !previous)parent.append(container);
+ const existingCards=new Map([...(existingBatch?.querySelectorAll('article') || [])].map(card=>[card.dataset.projectId,card]));
+ if(!previous){
+  container.addEventListener('contextmenu',event=>event.preventDefault());
+  container.addEventListener('dragstart',event=>event.preventDefault());
+ }
  if (!items.length) {
   const empty = document.createElement('div');
   empty.className = 'gallery-empty';
@@ -257,7 +262,7 @@ function renderGallery(parent, items, isVideo, existingBatch=null) {
   container.append(empty);
   return;
  }
- const entries = [];
+ const entries = galleryEntries.get(container) || [];
  items.forEach(item => {
   const existing=existingCards.get(String(item.id));
   const card = existing || document.createElement('article');
@@ -378,6 +383,28 @@ document.querySelector('#theme').addEventListener('click', () => transitionPage(
 }));
 document.querySelector('#year').textContent=new Date().getFullYear();
 render();
+
+// Keep artwork unobstructed while scrolling down on a phone.
+function setupArtworkHeader() {
+ const header = document.querySelector('.header');
+ const artwork = document.getElementById('work');
+ const phone = window.matchMedia?.('(max-width: 680px)');
+ if (!header || !artwork || !phone || !artwork.getBoundingClientRect) return;
+ let last = window.scrollY;
+ function update() {
+  const y = Math.max(0, window.scrollY);
+  if (!phone.matches || Math.abs(y - last) < 14) return;
+  const bounds = artwork.getBoundingClientRect();
+  header.classList.toggle('viewing-art', y > last && bounds.top < 0 && bounds.bottom > 0);
+  last = y;
+ }
+ window.addEventListener('scroll', update, {passive:true});
+ phone.addEventListener?.('change', () => {
+  last = window.scrollY;
+  header.classList.remove('viewing-art');
+ });
+}
+setupArtworkHeader();
 if(!window.__portfolioPreview && !window.__portfolioData) fetch('content.json').then(r=>{if(!r.ok)throw new Error('content');return r.json();}).then(data=>{siteData=data;render();}).catch(()=>{});
 if('IntersectionObserver' in window){document.body.classList.add('motion-ready');const observer=new IntersectionObserver(entries=>{entries.forEach(entry=>{if(entry.isIntersecting){entry.target.classList.add('visible');observer.unobserve(entry.target);}});},{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));}
 
